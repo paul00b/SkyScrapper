@@ -1,6 +1,7 @@
 // Le quartier : génération des immeubles + collisions (boîtes droites ou inclinées)
 import { batirMurs } from './murs.js';
 import { batirMagasins } from './magasins.js';
+import { batirToits, MOTS_TOITS } from './toits.js';
 import * as THREE from 'three';
 import { quartiers, mobilierUrbain, solY, EAU, TROUS } from './quartiers.js';
 export { solY, EAU };
@@ -49,12 +50,12 @@ export class Collisions {
     const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
     const tdx = dx ? Math.abs(c / dx) : Infinity, tdz = dz ? Math.abs(c / dz) : Infinity;
     let tx = dx ? ((gx + (dx > 0 ? 1 : 0)) * c - ox) / dx : Infinity, tz = dz ? ((gz + (dz > 0 ? 1 : 0)) * c - oz) / dz : Infinity;
-    let t = 0;
+    let t = 0; const fines = this.sansRampe;
     while (t <= best) {
       const l = this.grille.get((gx + 512) * 1024 + gz + 512);
       if (l) for (const i of l) {
         if (this.tampon[i] === st) continue; this.tampon[i] = st;
-        const b = this.b[i]; let px = ox - b.x, py = oy - b.y, pz = oz - b.z, rx = dx, ry = dy, rz = dz; const m = b.m;
+        const b = this.b[i]; if (fines && b.fin) continue; let px = ox - b.x, py = oy - b.y, pz = oz - b.z, rx = dx, ry = dy, rz = dz; const m = b.m;
         if (m) { const a = px, d = py, e = pz; px = m[0] * a + m[3] * d + m[6] * e; py = m[1] * a + m[4] * d + m[7] * e; pz = m[2] * a + m[5] * d + m[8] * e; rx = m[0] * dx + m[3] * dy + m[6] * dz; ry = m[1] * dx + m[4] * dy + m[7] * dz; rz = m[2] * dx + m[5] * dy + m[8] * dz; }
         const ix = 1 / (rx || 1e-9), iy = 1 / (ry || 1e-9), iz = 1 / (rz || 1e-9);
         const ax = (-Math.sign(ix) * b.hx - px) * ix, bx = (Math.sign(ix) * b.hx - px) * ix;
@@ -102,7 +103,7 @@ export class Collisions {
 }
 
 /* ------------------------------------------------------------------ le quartier */
-export function construire(graine = 7) {
+export function construire(graine = 7, occupes = []) {
   const fouilles = [], buissons = [], enseignes = [], zones = [], notes = [], echelles = [], lampes = [], lieux = [], R = hasard(graine), boites = [], solides = [], lierres = [], arbres = [], herbes = [], voitures = [], gravats = [], cables = [];
   const E = new THREE.Euler(), M = new THREE.Matrix4(), entre = (a, b) => a + (b - a) * R(), chance = p => R() < p;
 
@@ -334,6 +335,7 @@ export function construire(graine = 7) {
     const r = 15.95 * Math.SQRT1_2; B(tx + r, 60.1, tz + r, .9, 108.2, .5, { t: T.METAL, c: [.42, .08, .05], ry: Math.PI / 4, gros: true, mousse: .1 }); for (let y = 14; y < 106; y += 13) B(tx + r * .68, y, tz + r * .68, .22, .22, 10.2, { t: T.METAL, c: C.rouille, ry: Math.PI / 4, mousse: .1 }); const q = r + .25 * Math.SQRT1_2; ec(tx + q, tz + q, 6.1, 114.4, Math.PI / 4); ec(tx - 6, tz + 13.02, .16, 7.1, 0);
     const X = tx + 3.2, Z = tz + 11, Y = 114.2, m = { t: T.METAL, cl: 1, mousse: .05 }; B(X, Y + .5, Z, 1.5, 1.0, .56, { ...m, c: [.20, .25, .19] }); B(X, Y + 1.045, Z, 1.6, .09, .66, { ...m, c: [.12, .13, .12] }); B(X - .95, Y + .9, Z, .28, 1.8, .4, { ...m, c: [.16, .18, .16] }); B(X + .95, Y + .62, Z, .3, 1.24, .4, { ...m, c: [.30, .12, .08] }); B(X + .95, Y + 1.9, Z, .05, 1.5, .05, { ...m, c: C.acier, solide: false }); H.emetteur = { x: X, y: Y, z: Z, ry: Math.PI }; }
   batirMurs({ B, T, C, hasard, enseignes, lierres, herbes, cables, lieux, H }); const MAG = batirMagasins({ B, T, C, hasard, enseignes, zones, fouilles, lampes, lieux, herbes, arbres });
+  const toits = batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, lampes, lieux, herbes, arbres, buissons, lierres, enseignes, cables, H, occupes });
   const collisions = new Collisions(solides);
   // on enlève les arbres coincés dans un mur ou au-dessus du vide, et les gros troncs deviennent solides
   const arbresOk = arbres.filter(a => collisions.libre(a.x, a.y + .9, a.z, .35, 2.4 * a.s + 1) && (a.y < .3 ? solY(a.x, a.z) > -.3 : !!collisions.rayon(a.x, a.y + .4, a.z, 0, -1, 0, 1)));
@@ -346,11 +348,16 @@ export function construire(graine = 7) {
     // les étapes du grappin et de la toile
     T1('corde1', -299, 13.95, 372, 5); T1('para1', -300, 18.3, 300, 9); { const [cx, , cz] = H.cloche; T1('para2', cx, 28.1, cz, 2.4); const U = ateliers.find(a => Math.hypot(a.x - 172, a.z + 377) < 6); trouvailles.push({ k: 'grappin3', x: U.x + U.dz * .15 - U.dx * .16, y: U.y - .08, z: U.z + U.dx * .15 - U.dz * .16, table: true }); }
     mot("« Le grappin des pompiers est un jouet. À l'usine, ils en avaient un vrai, monté sur un treuil. Il soulève un homme comme une plume. Il y a du monde là-bas. Du monde qui ne part plus. »", -170, .1, 98, 6); mot("« J'ai laissé mon vieux parachute tout en haut du parking. Il est plein de trous. Il ne plane pas, il ralentit. Ça suffit pour ne pas mourir. »", -322, .1, 352, 8); mot("« Le curé gardait un parachute dans le clocher. Un vrai, qui plane. Personne n'a jamais su pourquoi. Moi je crois qu'il attendait ce jour-là. »", 40, .1, 322, 9); }
+  // là-haut : la lampe, le crochet et la radio sont dans les campements, et les gens ont laissé des mots
+  for (const t of trouvailles) { const q = toits.objets[t.k]; if (q) { t.x = q[0]; t.y = q[1]; t.z = q[2]; if (q[3]) t.table = true; } } const ici = (n, q) => { n.x = q[0]; n.y = q[1] + .3; n.z = q[2]; };
+  ici(notes[10], toits.mots[10]); notes[10].texte = "« Tu dormais, je n'ai pas osé te réveiller. L'escalier est tombé cette nuit, on passe par les ponts maintenant. Suis les bougies : quand il y en a une, c'est que j'ai laissé un mot. »"; ici(notes[11], toits.mots[11]); for (const [k, texte] of MOTS_TOITS) { const n = { texte }; ici(n, toits.mots[k]); notes.push(n); }
   for (const n of notes) { const h = fin.rayon(n.x, n.y + 1.1, n.z, 0, -1, 0, 6); if (h) n.y += 1.1 - h.t; n.bx = n.x + .24; n.bz = n.z; for (const [a, b] of [[.24, 0], [-.24, 0], [0, .27], [0, -.27]]) { const q = fin.rayon(n.x + a, n.y + .5, n.z + b, 0, -1, 0, .7); if (q && Math.abs(q.t - .5) < .02 && fin.libre(n.x + a, n.y + .02, n.z + b, .05, .3)) { n.bx = n.x + a; n.bz = n.z + b; break; } } }
+  // en bas, devant l'immeuble du réveil, à côté de la bougie : le sac de corde de la première descente
+  { const n = notes[23]; let p = null; for (let i = 0; i < 24 && !p; i++) { const a = i * .785, d = .75 + .15 * (i >> 3), x = n.x + Math.cos(a) * d, z = n.z + Math.sin(a) * d, h = fin.rayon(x, n.y + .8, z, 0, -1, 0, 1.2); if (h && h.ny > .9 && Math.abs(.8 - h.t) < .12 && fin.libre(x, n.y + .04, z, .3, 1.2)) p = [x, n.y + .8 - h.t, z]; } p ??= [n.x + .8, n.y, n.z]; H.sacoche = p; toits.sacoche(p[0], p[1], p[2], .5); fouilles.push({ k: 'affaires', x: p[0], y: p[1] + .4, z: p[2], l: [['corde', 2], ['conserve', 1], ['pansement', 1]], fixe: 'TR1' }); }
   // surfaces où l'on peut grimper, rangées par cases
   const grimpe = new Map(); for (const [l, ech] of [[lierres, false], [echelles, true]]) for (const v of l) { if (v.deco || (!ech && (v.l < 2.2 || v.w < 1.5))) continue; const q = { ...v, ech, nx: Math.sin(v.ry), nz: Math.cos(v.ry) }, k = Math.floor(v.x / 6) * 4096 + Math.floor(v.z / 6); let c = grimpe.get(k); if (!c) grimpe.set(k, c = []); c.push(q); }
   sansConflit(boites);
-  return { boites, collisions: fin, lierres, arbres: arbresOk, herbes, voitures, gravats, cables, H, zones, notes, trouvailles, emetteur: H.emetteur, lampes, lieux, grimpe, enseignes, buissons, parc, fouilles, ateliers };
+  return { boites, collisions: fin, lierres, arbres: arbresOk, herbes, voitures, gravats, cables, H, zones, notes, trouvailles, emetteur: H.emetteur, lampes, lieux, grimpe, enseignes, buissons, parc, fouilles, ateliers, toits };
 }
 
 // deux faces exactement dans le même plan clignotent à l'écran : on rentre un peu celle qui doit rester cachée (seulement à l'affichage)

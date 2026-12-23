@@ -53,7 +53,7 @@ export class Relais {
   verbe(c) { if (c.t === 'trouve') return 'prendre ' + NOM[c.o.k]; const p = this.partie, a = this.enMain(); return p.fin ? 'écouter' : a.length ? 'poser ' + PIECES_R[a[0]] : "regarder l'émetteur"; }
   enMain() { const p = this.partie; return Object.keys(PIECES_R).filter(k => p.pris.includes(k) && !p.posees.includes(k)); }
   prendre(t) {
-    const p = this.partie; if (t.mur && this.donner(t.k)) { this.son.evt('rate'); this.annonce('Ton sac est plein.', 2.5); return; } p.pris.push(t.k); if (NIVEAUX[t.k]) this.gagner(t.k); else if (p.manque) p.manque = p.manque.filter(k => k !== t.k); this.refaire(); this.son.evt('prend'); this.annonce(DIT[t.k], 6); if (t.k === 'radio') { this.son.evt('radio'); this.file.push([7.5, 'Elle grésille près de ce qui marche encore.', 4.5]); } else if (t.mur) this.son.evt('decouverte'); else if (PIECES_R[t.k]) { this.son.evt('decouverte'); if (!p.relu) this.file.push([7, "Ça vient d'un émetteur.", 4]); }
+    const p = this.partie; if (t.mur && this.donner(t.k)) { this.son.evt('rate'); this.annonce('Ton sac est plein.', 2.5); return; } p.pris.push(t.k); if (NIVEAUX[t.k]) this.gagner(t.k); else if (p.manque) p.manque = p.manque.filter(k => k !== t.k); this.refaire(); this.son.evt('prend'); this.annonce(DIT[t.k], 6); if (t.k === 'radio') { this.son.evt('radio'); this.file.push([7, '« … restez en hauteur… ne redescendez pas la nuit… »', 5], [13.5, 'Elle grésille près de ce qui marche encore.', 4.5]); } else if (t.mur) this.son.evt('decouverte'); else if (PIECES_R[t.k]) { this.son.evt('decouverte'); if (!p.relu) this.file.push([7, "Ça vient d'un émetteur.", 4]); }
   }
   // devant l'émetteur ; rend un court message
   toucher() {

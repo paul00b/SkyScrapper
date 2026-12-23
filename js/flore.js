@@ -29,7 +29,7 @@ export function eclatsBeton({ F, scene, liste, solY, groupes, suivre }) {
 
 export function planterFlore({ F, scene, monde, uT, matFeuille, groupes, suivre, R, solY }) {
   const O = new THREE.Object3D(), col = new THREE.Color(), D = F.d, uPres = { value: new THREE.Vector4(0, -999, 0, 0) }, uFou = { value: new THREE.Vector4(0, -999, 0, 0) }; O.rotation.order = 'YXZ';
-  const decale = (g, l) => { const c = g.clone(); c.setAttribute('aD', new THREE.InstancedBufferAttribute(new Float32Array(l.flat()), 2)); return c; };
+  let gerbe = null; const decale = (g, l) => { const c = g.clone(); c.setAttribute('aD', new THREE.InstancedBufferAttribute(new Float32Array(l.flat()), 2)); return c; };
 
   /* ---- arbres : au loin des rameaux en grandes cartes, tout près le tronc et les branches d'origine */
   // hauteur du houppier ramenée à celle que le reste du jeu attend (4,5 m x taille)
@@ -57,7 +57,8 @@ export function planterFlore({ F, scene, monde, uT, matFeuille, groupes, suivre,
   /* ---- buissons et fleurs : des tiges entières, plantées en gerbe */
   { const C = new Cartes(4, 4), c = V(0, .25, 0), n = q => { const w = q.clone().sub(c).normalize(); w.y = Math.abs(w.y) + .5; return w.normalize(); }, f = q => { const o = .40 + .62 * cl(q.y / .95, 0, 1); return [o, o, o * .92]; };
     for (let i = 0; i < 15; i++) { const a = i * 2.399, d = .10 + .30 * Math.sqrt(i / 15), t = .46 + R() * .10, pe = .15 + .55 * (d / .4) * (.6 + R() * .6), b = a + Math.PI / 2 + (R() - .5) * 1.1, x = V(Math.cos(b), 0, Math.sin(b)), y = V(Math.cos(a) * Math.sin(pe), Math.cos(pe), Math.sin(a) * Math.sin(pe)), o = V(Math.cos(a) * d, -.08, Math.sin(a) * d).addScaledVector(y, t); C.pose(o, x.multiplyScalar(t * (R() < .5 ? -1 : 1)), y.multiplyScalar(t), 8 + (i & 1), n, f); }
-    const g = C.fin(), m = matFeuille(F.basse, uT, { vent: '.035', vc: true, at: .36, mip: 2048, cases: [.25, .25] });
+    const g = C.fin(), m = matFeuille(F.basse, uT, { vent: '.035', vc: true, at: .36, mip: 2048, cases: [.25, .25] }); // la même gerbe, pour ce que le joueur fait pousser
+    gerbe = l => { const i = new THREE.InstancedMesh(decale(g, l.map(() => [2, 0])), m, l.length); l.forEach((v, n) => { O.position.set(v.x, v.y - .02, v.z); O.rotation.set(0, v.g * 6.283, 0); O.scale.set(v.s, v.s * 1.25, v.s); O.updateMatrix(); i.setMatrixAt(n, O.matrix); const q = 1.25 + (v.g * 31 % 1) * .5; i.setColorAt(n, col.setRGB(q * .92, q * 1.08, q * .72)); }); i.castShadow = i.receiveShadow = true; i.computeBoundingSphere(); return i; };
     for (const l of groupes(buis, 60)) { const gg = decale(g, l.map(v => (v.g * 61 % 1) < .52 ? [2, 0] : [0, 0])), i = new THREE.InstancedMesh(gg, m, l.length); l.forEach((v, n) => { O.position.set(v.x, v.y - .04, v.z); O.rotation.set(0, v.g * 6.283 * 7, 0); O.scale.set(v.s * 1.15, v.s * (.85 + (v.g * 13 % 1) * .7), v.s * 1.15); O.updateMatrix(); i.setMatrixAt(n, O.matrix); const or = (v.g * 61 % 1) < .52, q = (or ? 1.5 : .95) * (.8 + (v.g * 31 % 1) * .45); i.setColorAt(n, or ? col.setRGB(q * (.9 + (v.g * 17 % 1) * .3), q, q * .9) : col.setRGB(q * (.62 + (v.g * 17 % 1) * .3), q * .92, q * .55)); }); i.castShadow = i.receiveShadow = true; i.computeBoundingSphere(); scene.add(i); suivre(i, l, 130, 43); }
     const g2 = croix(4, 4, 13, 5, .36, .36, .13, .7, 1.25), m2 = matFeuille(F.basse, uT, { vent: '.03', vc: true, at: .34, mip: 2048, cases: [.25, .25] }); for (const l of groupes(fleurs, 60)) { const i = new THREE.InstancedMesh(decale(g2, l.map(v => (v.g * 61 % 1) < .5 ? [1, 0] : [0, 0])), m2, l.length); l.forEach((v, n) => { O.position.set(v.x, v.y - .02, v.z); O.rotation.set(0, v.g * 40, 0); O.scale.setScalar(v.s * 1.3); O.updateMatrix(); i.setMatrixAt(n, O.matrix); i.setColorAt(n, col.setRGB(1.5, 1.6, 1.4)); }); i.castShadow = false; i.receiveShadow = true; i.computeBoundingSphere(); scene.add(i); suivre(i, l, 95, 43); } }
 
@@ -78,5 +79,5 @@ export function planterFlore({ F, scene, monde, uT, matFeuille, groupes, suivre,
   }
   /* ---- bois mort tombé au pied des arbres */
   { const m = new THREE.MeshStandardMaterial({ map: F.bois, roughness: .95 }), G = D.bois.map(maille), l = monde.arbres.filter(t => t.sol && t.s > .8 && (t.g * 211 % 1) < .34).map(t => { const a = t.g * 911, d = 1.1 + (t.g * 17 % 1) * 2.2, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d; return { x, y: t.y, z, g: t.g }; }).filter(t => monde.collisions.libre(t.x, t.y + .12, t.z, .3, .5)); G.forEach((g, k) => { for (const q of groupes(l.filter(t => Math.floor(t.g * 389 % 3) === k), 80)) { const i = new THREE.InstancedMesh(g, m, q.length); q.forEach((t, n) => { O.position.set(t.x, t.y - .015, t.z); O.rotation.set(0, t.g * 700, 0); O.scale.setScalar(1.1 + (t.g * 57 % 1) * 1.3); O.updateMatrix(); i.setMatrixAt(n, O.matrix); }); i.castShadow = i.receiveShadow = true; i.computeBoundingSphere(); scene.add(i); suivre(i, q, 60, 55); } }); }
-  return { gh, matH, touffe, decale, maj };
+  return { gh, matH, touffe, decale, maj, gerbe };
 }
