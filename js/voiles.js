@@ -1,0 +1,24 @@
+// Les deux parachutes : la vieille toile ronde pleine de trous, et l'aile qui plane un peu
+import * as THREE from 'three';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const surface = (P, C, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; return m; };
+function ronde(mat) { // seize fuseaux, des pièces recousues, et des morceaux qui manquent
+  const P = [], C = [], n = 16, m = 6, R = 2.35, bas = [], h = (i, j) => Math.abs(Math.sin(i * 12.98 + j * 78.2) * 43758.5) % 1; const pt = (i, j) => { const a = i / n * 6.2832, b = .16 + j / m * 1.42, r = R * Math.sin(b) * (1 + .035 * Math.cos(i * Math.PI) * (j / m)); return [Math.cos(a) * r, R * .92 * Math.cos(b) + 3.5, Math.sin(a) * r]; };
+  for (let i = 0; i < n; i++) { bas.push(V(...pt(i, m))); for (let j = 0; j < m; j++) { if (h(i, j) < .13 || (i % 7 === 3 && j > 3)) continue; const a = pt(i, j), b = pt(i + 1, j), c = pt(i, j + 1), d = pt(i + 1, j + 1); P.push(...a, ...c, ...b, ...b, ...c, ...d); const k = h(i + 3, j + 9), q = k < .16 ? [.34, .13, .06] : k < .28 ? [.16, .22, .20] : i % 2 ? [.46, .41, .29] : [.38, .33, .23], u = .75 + .4 * h(j, i); for (let z = 0; z < 6; z++) C.push(q[0] * u, q[1] * u, q[2] * u); } }
+  return { o: surface(P, C, mat), l: bas, h: 1 };
+}
+function aile(mat) { // neuf caissons, une courbe douce, le bord d'attaque ouvert
+  const P = [], C = [], n = 9, R = 4.3, A = .80, L = [], cor = [[1.05, .02], [.78, .25], [.25, .30], [-.45, .17], [-1.15, .0]], sou = [[1.05, -.06], [.25, -.03], [-1.15, .0]], pt = (i, [z, e], g = 0) => { const a = (i / n - .5) * 2 * A, r = R + e + g; return [Math.sin(a) * r, Math.cos(a) * r - .35, z - Math.abs(i / n - .5) * .5]; };
+  for (let i = 0; i < n; i++) { const c = [0, 8].includes(i) ? [.62, .30, .05] : i % 2 ? [.10, .27, .27] : [.56, .50, .36], Q = (a, b, d, e, k) => { P.push(...a, ...d, ...b, ...b, ...d, ...e); for (let z = 0; z < 6; z++) C.push(c[0] * k, c[1] * k, c[2] * k); }; const b = .05; for (let j = 0; j < 4; j++) { const m1 = pt(i, cor[j]), m2 = pt(i + 1, cor[j]), m3 = pt(i, cor[j + 1]), m4 = pt(i + 1, cor[j + 1]), u = pt(i + .5, cor[j], b), v = pt(i + .5, cor[j + 1], b); Q(m1, u, m3, v, 1); Q(u, m2, v, m4, .92); } for (let j = 0; j < 2; j++) Q(pt(i, sou[j]), pt(i + 1, sou[j]), pt(i, sou[j + 1]), pt(i + 1, sou[j + 1]), .62); Q(pt(i, cor[0]), pt(i + 1, cor[0]), pt(i, sou[0]), pt(i + 1, sou[0]), .10); }
+  for (const i of [0, 2, 4.5, 7, 9]) for (const z of [.8, 0, -.95]) L.push(V(...pt(i, [z, -.03]))); return { o: surface(P, C, mat), l: L, h: 1 };
+}
+export class Voiles {
+  constructor(scene) {
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }); this.v = [null, ronde(this.mat), aile(this.mat)]; this.g = new THREE.Group(); this.g.visible = false; this.g.frustumCulled = false; scene.add(this.g); for (const k of [1, 2]) this.g.add(this.v[k].o); this.gl = new THREE.BufferGeometry(); this.pl = new Float32Array(16 * 2 * 3); this.gl.setAttribute('position', new THREE.BufferAttribute(this.pl, 3)); this.lignes = new THREE.LineSegments(this.gl, new THREE.LineBasicMaterial({ color: 0x2a2620, transparent: true, opacity: .8 })); this.lignes.frustumCulled = false; scene.add(this.lignes); this.o = 0; this.n = 1; this.rx = 0; this.rz = 0;
+  }
+  maj(J, E, dt, t) {
+    const la = J.etat === 'para'; if (la) this.n = J.nivV; this.o += ((la ? 1 : 0) - this.o) * (1 - Math.exp(-dt * (la ? 3.4 : 15))); const on = this.g.visible = this.lignes.visible = this.o > (la ? .04 : .22); if (!on) return; const v = this.v[this.n], k = this.o; for (const q of [1, 2]) this.v[q].o.visible = q === this.n; const h = V().copy(E.epauleg).add(E.epauled).multiplyScalar(.5), bat = la ? 1 : .3;
+    this.rx += ((la ? cl(Math.hypot(J.v.x, J.v.z) * .018, 0, .2) : .6) - this.rx) * (1 - Math.exp(-dt * 4)); this.rz += ((J.vire || 0) * .5 - this.rz) * (1 - Math.exp(-dt * 4)); this.g.position.copy(h); this.g.rotation.set(this.rx + Math.sin(t * 1.3) * .03 * bat, J.cap, this.rz + Math.sin(t * 1.1 + 1) * .04 * bat, 'YXZ'); const s = .10 + .90 * k; this.g.scale.set(s * (1 + .02 * Math.sin(t * 9)), .35 + .65 * k, s * (1 + .02 * Math.cos(t * 8))); this.g.updateMatrixWorld();
+    const p = this.pl, q = V(); let i = 0; for (const a of v.l) { q.copy(a).applyMatrix4(this.g.matrixWorld); const s2 = (this.n === 1 ? a.x : a.x) > 0 ? E.epauleg : E.epauled; p.set([q.x, q.y, q.z, s2.x, s2.y + .06, s2.z], i * 6); i++; } this.gl.setDrawRange(0, i * 2); this.gl.attributes.position.needsUpdate = true;
+  }
+}
