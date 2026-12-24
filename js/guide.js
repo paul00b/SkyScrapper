@@ -11,6 +11,7 @@ export class Guide {
       ['batir', (q === 'plancher' && b.combien('bois') >= 2 || q === 'echelle' && b.combien('bois') >= 4 && b.combien('corde') > 0) && !A.base.actif, [['B', 'construire']], A.base.actif],
       ['glisser', p.lec.includes('courir') && J.sol && m.pas > 90 && Math.hypot(J.v.x, J.v.z) > 5.4, [['C', 'en courant : glisser, passer dessous ou faucher']], !!J.aGlisse], ['bas', !!p.bas && J.p.y < 4, [['C', 'marcher sans bruit']], m.bas > 1],
       ['lancer', p.remonte && b.combien('bouteille') > 0 && J.p.y < 6 && A.menace?.() && A.bar.l.includes('bouteille'), [[String(A.bar.l.indexOf('bouteille') + 1), 'lancer la bouteille : ils iront voir là-bas']], !!p.lance],
+      ['jumelles', b.a('jumelles') && J.sol && J.p.y > 12 && !A.menace?.(), [['A', 'regarder au loin avec les jumelles']], !!p.jv],
       ['soin', (p.pv ?? 100) < 65 && b.combien('pansement') > 0, [['H', 'te soigner']], !!this.soigne],
       ['musique', !!p.baladeur && J.p.y < -2.5, [['T', 'mettre la musique']], !!this.musique || !!p.baladeur?.vu],
       ['sac', p.sac.length >= 2 && (p.repas || q !== 'manger') && q !== 'pont', [['Tab', 'ouvrir le sac']], !!this.sacVu],

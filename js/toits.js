@@ -158,7 +158,7 @@ export function batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, 
     { const r = camp('La'); dormir(r, -1); r.met('antenne', 9.4, 3.4, 0, 6); table(r, 1, 1); stock(r, 1, [['corde', 1], ['tissu', 2], ['graines', 1]], 'Laa'); bois(r, -1, 5, 'Lab'); vert(r); }
     { const r = camp('Ln'); r.met('tente', 8.2, 4.0, -q + .3, un(COUL), 1); r.met('foyer', 4.8, 3.4, 0); r.met('linge', -6.6, 3.8, 0, 5, 1); stock(r, -1, [['conserve', 2], ['alcool', 1], ['ferraille', 2]], 'Lna'); bois(r, 1, 5, 'Lnb'); H.montes.push(r.P(6.0, 0, 1.8), r.P(-4.4, 0, 2.4)); }
     // les deux grandes barres : pas de cage d'escalier, on y vient par les ponts
-    { const r = camp('Da'); r.met('tente', -14.0, 2.4, q, COUL[2]); r.met('foyer', -10.6, 2.4, 0); for (const [u, v, a] of [[-6, 4.9, 0], [-4.6, 4.9, .3], [6, -4.9, Math.PI], [19.6, 0, q]]) r.met('chaise', u, v, a); r.met('antenne', 12.0, 2.4, 0, 6.5); r.met('caisse', -12.4, -3.6, .2, .7); fo(r, 'casier', -12.4, .5, -3.6, [['fleche', 5], ['barre', 2], ['pile', 1]], 'Daa'); r.met('planches', 7.0, 3.6, q, 6, 'Dab'); r.met('bidon', -16.6, -3.6, 0); G.guirlande(r.P(-15.6, 2.0, 4.6), r.P(-7.0, 2.0, -4.4), .5); r.arbre(16.4, -3.2, .7); r.arbre(2.4, 3.4, .55); mots.Da = r.P(-8.2, 0, -.6); }
+    { const r = camp('Da'); r.met('tente', -14.0, 2.4, q, COUL[2]); r.met('foyer', -10.6, 2.4, 0); for (const [u, v, a] of [[-6, 4.9, 0], [-4.6, 4.9, .3], [6, -4.9, Math.PI], [19.6, 0, q]]) r.met('chaise', u, v, a); r.met('antenne', 12.0, 2.4, 0, 6.5); r.met('caisse', -12.4, -3.6, .2, .7); fo(r, 'casier', -12.4, .5, -3.6, [['fleche', 5], ['barre', 2], ['pile', 1]], 'Daa'); r.met('planches', 7.0, 3.6, q, 6, 'Dab'); r.met('bidon', -16.6, -3.6, 0); G.guirlande(r.P(-15.6, 2.0, 4.6), r.P(-7.0, 2.0, -4.4), .5); r.arbre(16.4, -3.2, .7); r.arbre(2.4, 3.4, .55); mots.Da = r.P(-8.2, 0, -.6); objets.jumelles = r.P(18.7, 0, 1.0); }
     { const r = camp('Ib'); r.met('tente', 14.0, 2.4, -q, COUL[3]); r.met('foyer', 10.6, 2.4, 0); r.met('linge', -6.0, 2.6, 0, 6, 4); r.met('chaise', 9.6, 4.2, Math.PI); r.met('caisse', 12.2, -3.4, 0, .7); fo(r, 'caisse', 12.2, .5, -3.4, [['tissu', 2], ['corde', 1], ['conserve', 1]], 'Iba'); r.met('planches', -12.0, -2.6, q, 5, 'Ibb'); r.met('citerne', -15.0, 2.6, 0); r.arbre(2.0, -3.4, .7); }
   }
   // au pied de chaque immeuble qui mène aux toits : une planche peinte, au-dessus de l'entrée
@@ -180,7 +180,7 @@ export const MOTS_TOITS = [
   ['R', "« Ici on soigne d'abord, on demande après. Lave tes mains dans le bidon bleu, pas dans le rouge. »"],
   ['V', "« On était quatorze. Ceux qui voulaient partir au nord sont partis au nord. On garde leur place à table. »"],
   ['Xj', "« Regarde en bas avant de descendre. Compte jusqu'à cent. S'il n'y a toujours rien, recompte. »"],
-  ['Da', "« Un tour de garde, c'est deux bougies. Si tu t'endors, la troisième est pour toi. »"],
+  ['Da', "« Un tour de garde, c'est deux bougies. Les jumelles restent au bout du toit, près de la chaise, même cassées. Si tu t'endors, la troisième est pour toi. »"],
   ['Fd', "« J'ai tout mis ici. Prends ce qu'il te faut, et laisse une chose à toi. »"],
   ['Y', "« Le feu d'en face s'est éteint mardi. J'allume quand même le mien, au cas où ils regardent. »"] ];
 

@@ -14,7 +14,7 @@ export const FINS = {
 
 export class Histoire {
   constructor(A) { this.A = A; this.file = []; this.t = 0; this.tN = 0; this.vague = 0; }
-  brancher(partie) { this.p = partie; partie.k7 ??= []; partie.ecoutees ??= []; this.file.length = 0; this.vague = 0; }
+  brancher(partie) { this.p = partie; partie.k7 ??= []; partie.ecoutees ??= []; if (partie.ral && partie.jr === undefined && !partie.remonte) { if (partie.ind1) partie.ral = []; else delete partie.ral; } this.file.length = 0; this.vague = 0; }
   get parle() { return this.file.length > 0; }
   // une bougie déjà soufflée qui brûle encore
   allumee(i) { return !this.p.mots.includes(i) || !!this.p.ral?.includes(i); }
@@ -23,8 +23,8 @@ export class Histoire {
     const p = this.p, A = this.A; if (!p) return;
     if (this.file.length && actif) { const q = this.file[0]; if ((q[0] -= dt) <= 0) { this.file.shift(); if (q[1]) { A.annonce(q[1], q[2]); if (q[1][0] === '«') A.son.babil(PAROLES[this.id].f, q[2] - .5); } if (this.file.length) this.file[0][0] += q[2] + .25; else { const n = !p.ecoutees.includes(this.id); if (n) p.ecoutees.push(this.id); A.apres?.(this.id, n); } } }
     if (!actif || (this.t -= dt) > 0) return; this.t = .5;
-    // la première bougie, celle du réveil : soufflée, puis rallumée pendant la nuit
-    if (p.nuit1 && !p.ral && p.mots.includes(10)) { p.ral = [10]; A.bougies(); } if (p.ral && !p.ind1) { const n = A.notes[10]; if (Math.hypot(n.x - J.p.x, n.z - J.p.z) < 3.4 && Math.abs(n.y - J.p.y) < 2) { p.ind1 = 1; A.annonce('Cette bougie, tu l\'avais soufflée.', 4); A.son.evt('souffleBougie'); } }
+    // la première bougie, celle du réveil : soufflée, puis rallumée pendant la nuit. Jamais avant la première remontée : on cherche encore la bougie du sac de corde
+    if (p.nuit1 && p.remonte && !p.ral && p.mots.includes(10)) { p.jr ??= p.jour || 0; if ((p.jour || 0) > p.jr) { p.ral = [10]; A.bougies(); } } if (p.ral?.length && !p.ind1) { const n = A.notes[10]; if (Math.hypot(n.x - J.p.x, n.z - J.p.z) < 3.4 && Math.abs(n.y - J.p.y) < 2) { p.ind1 = 1; A.annonce('Cette bougie, tu l\'avais soufflée.', 4); } }
     if (p.choix && !p.fini) this.nuits(J);
   }
   /* ---------------- les sept nuits */

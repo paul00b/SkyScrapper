@@ -28,7 +28,7 @@ export class Usage {
     if (id.startsWith('livre:')) return { t: 'Un livre. Il explique sans donner la recette.', vif: false }; const b = this.b, p = b.p, O = OBJ[id], a = b.combien(id), n = a + plus, dit = (t, vif = false) => ({ t, vif }), pv = (p.pv ?? 100) / (p.pvM || 100), faim = p.faim ?? 100;
     if (O.mange && !O.cru) return faim < 65 ? dit(faim < 30 ? 'Tu as très faim.' : 'Tu commences à avoir faim.', true) : dit(USAGE[id]); if (O.soin) return pv < .75 ? dit('Tu es blessé. Touche H.', true) : dit(USAGE[id]); if (O.arme && !O.outil && !p.arme && !p.sac.some(s => OBJ[s[0]].arme)) return dit("Une arme. Tu n'en as pas.", true);
     const L = this.projets(); for (const q of L) if (q.etape && q.de[id]) return dit(`Pour ${POUR[q.k]} : ${Math.min(n, q.de[id])} sur ${q.de[id]}`, a < q.de[id]);
-    if (p.usure !== false) for (const o in EQUIP) if (b.a(o)) for (const k of b.pieces(o)) { const e = p.equip[o][k]; if (e < .5 && (O.t[k] || 0) > e + .1) return dit(`Répare ${{ lampe: 'ta lampe', grappin: b.niv('grappin') === 1 ? 'ta corde et son crochet' : 'ton grappin', vol: 'ta toile' }[o]}`, a < 1); }
+    if (p.usure !== false) for (const o in EQUIP) if (b.a(o)) for (const k of b.pieces(o)) { const e = p.equip[o][k]; if (e < .5 && (O.t[k] || 0) > e + .1) return dit(`Répare ${{ jumelles: 'tes jumelles', lampe: 'ta lampe', grappin: b.niv('grappin') === 1 ? 'ta corde et son crochet' : 'ton grappin', vol: 'ta toile' }[o]}`, a < 1); }
     if (id !== 'bois') for (const q of L) if (q.de[id]) return dit(`Pour ${POUR[q.k]} : ${Math.min(n, q.de[id])} sur ${q.de[id]}`); return dit(USAGE[id] || O.d);
   }
   // tout ce qu'on peut construire avec : pour la fiche d'un objet
