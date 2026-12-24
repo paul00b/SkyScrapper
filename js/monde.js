@@ -2,6 +2,7 @@
 import { batirMurs } from './murs.js';
 import { batirMagasins } from './magasins.js';
 import { batirToits, MOTS_TOITS } from './toits.js';
+import { batirDessous, MOTS_DESSOUS, CLAIR } from './dessous.js';
 import { M as MB } from './meubles.js';
 import * as THREE from 'three';
 import { quartiers, mobilierUrbain, solY, EAU, TROUS } from './quartiers.js';
@@ -339,6 +340,7 @@ export function construire(graine = 7, occupes = []) {
     const X = tx + 3.2, Z = tz + 11, Y = 114.2, m = { t: T.METAL, cl: 1, mousse: .05 }; B(X, Y + .5, Z, 1.5, 1.0, .56, { ...m, c: [.20, .25, .19] }); B(X, Y + 1.045, Z, 1.6, .09, .66, { ...m, c: [.12, .13, .12] }); B(X - .95, Y + .9, Z, .28, 1.8, .4, { ...m, c: [.16, .18, .16] }); B(X + .95, Y + .62, Z, .3, 1.24, .4, { ...m, c: [.30, .12, .08] }); B(X + .95, Y + 1.9, Z, .05, 1.5, .05, { ...m, c: C.acier, solide: false }); H.emetteur = { x: X, y: Y, z: Z, ry: Math.PI }; }
   batirMurs({ B, T, C, hasard, enseignes, lierres, herbes, cables, lieux, H }); const MAG = batirMagasins({ B, T, C, hasard, enseignes, zones, fouilles, lampes, lieux, herbes, arbres });
   const toits = batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, lampes, lieux, herbes, arbres, buissons, lierres, enseignes, cables, H, occupes });
+  const dessous = batirDessous({ B, T, C, hasard, cables, zones, fouilles, lampes, lieux, notes, enseignes, H });
   const collisions = new Collisions(solides);
   // on enlève les arbres coincés dans un mur ou au-dessus du vide, et les gros troncs deviennent solides
   const arbresOk = arbres.filter(a => collisions.libre(a.x, a.y + .9, a.z, .35, 2.4 * a.s + 1) && (a.y < .3 ? solY(a.x, a.z) > -.3 : !!collisions.rayon(a.x, a.y + .4, a.z, 0, -1, 0, 1)));
@@ -354,13 +356,19 @@ export function construire(graine = 7, occupes = []) {
   // là-haut : la lampe, le crochet et la radio sont dans les campements, et les gens ont laissé des mots
   for (const t of trouvailles) { const q = toits.objets[t.k]; if (q) { t.x = q[0]; t.y = q[1]; t.z = q[2]; if (q[3]) t.table = true; } } const ici = (n, q) => { n.x = q[0]; n.y = q[1] + .3; n.z = q[2]; };
   ici(notes[10], toits.mots[10]); notes[10].texte = "« Tu dormais, je n'ai pas osé te réveiller. L'escalier est tombé cette nuit, on passe par les ponts maintenant. Suis les bougies : quand il y en a une, c'est que j'ai laissé un mot. »"; ici(notes[11], toits.mots[11]); for (const [k, texte] of MOTS_TOITS) { const n = { texte }; ici(n, toits.mots[k]); notes.push(n); }
+  for (const [k, c, texte] of MOTS_DESSOUS) { const q = k === 'C' ? [88.6, CLAIR.y, 56.4] : dessous.places[k][c]; notes.push({ texte, x: q[0], y: q[1] + .3, z: q[2] }); }
+  // ce qu'on vient chercher en bas
+  { const met = (k, q, o = {}) => { const t = trouvailles.find(t => t.k === k); if (t) Object.assign(t, { x: q[0], y: q[1], z: q[2], ...o }); else trouvailles.push({ k, x: q[0], y: q[1], z: q[2], ...o }); }; met('bobine', dessous.places.P.x); met('batterie', [CLAIR.x, CLAIR.y, CLAIR.z]); for (const [k, id, c] of [['k7valse', 'R', 'x'], ['k7orage', 'S', 'x'], ['k7nuit', 'G', 'x'], ['vturbine', 'P', 'y']]) met(k, dessous.places[id][c]);
+    // les autres cassettes, chacune près du mot qui en parle. Un tirage à part : le reste de la ville ne bouge pas
+    const RK = hasard(515), pres = (x, y, z, r) => { for (let i = 0; i < 900; i++) { const a = RK() * 6.283, d = Math.sqrt(RK()) * r * (.35 + i / 900), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = fin.rayon(X, y + 1.2, Z, 0, -1, 0, 2.2); if (h && h.ny > .95 && Math.abs(1.2 - h.t) < .45 && fin.libre(X, y + 1.26 - h.t, Z, .42, 1.7) && !fin.rayon(x, y + 1, z, (X - x) / d, 0, (Z - z) / d, d, false)) return [X, y + 1.2 - h.t, Z]; } console.warn('pas de place pour une cassette', x, y, z); return [x, y, z]; };
+    met('v214', pres(notes[5].x, 3.4, notes[5].z, 2.2)); met('baladeur', pres(notes[3].x, .1, notes[3].z, 2.4)); met('vcamp', pres(190, .1, 193, 4)); met('vterminus', pres(94, -8.1, -204, 2.5)); met('vmoi', pres(H.emetteur.x - 2.2, H.emetteur.y, H.emetteur.z - 1.6, 2.0)); }
   for (const n of notes) { const h = fin.rayon(n.x, n.y + 1.1, n.z, 0, -1, 0, 6); if (h) n.y += 1.1 - h.t; n.bx = n.x + .24; n.bz = n.z; for (const [a, b] of [[.24, 0], [-.24, 0], [0, .27], [0, -.27]]) { const q = fin.rayon(n.x + a, n.y + .5, n.z + b, 0, -1, 0, .7); if (q && Math.abs(q.t - .5) < .02 && fin.libre(n.x + a, n.y + .02, n.z + b, .05, .3)) { n.bx = n.x + a; n.bz = n.z + b; break; } } }
   // en bas, devant l'immeuble du réveil, à côté de la bougie : le sac de corde de la première descente
   { const n = notes[23]; let p = null; for (let i = 0; i < 24 && !p; i++) { const a = i * .785, d = .75 + .15 * (i >> 3), x = n.x + Math.cos(a) * d, z = n.z + Math.sin(a) * d, h = fin.rayon(x, n.y + .8, z, 0, -1, 0, 1.2); if (h && h.ny > .9 && Math.abs(.8 - h.t) < .12 && fin.libre(x, n.y + .04, z, .3, 1.2)) p = [x, n.y + .8 - h.t, z]; } p ??= [n.x + .8, n.y, n.z]; H.sacoche = p; toits.sacoche(p[0], p[1], p[2], .5); fouilles.push({ k: 'affaires', x: p[0], y: p[1] + .4, z: p[2], l: [['corde', 2], ['conserve', 1], ['pansement', 1]], fixe: 'TR1' }); }
   // surfaces où l'on peut grimper, rangées par cases
   const grimpe = new Map(); for (const [l, ech] of [[lierres, false], [echelles, true]]) for (const v of l) { if (v.deco || (!ech && (v.l < 2.2 || v.w < 1.5))) continue; const q = { ...v, ech, nx: Math.sin(v.ry), nz: Math.cos(v.ry) }, k = Math.floor(v.x / 6) * 4096 + Math.floor(v.z / 6); let c = grimpe.get(k); if (!c) grimpe.set(k, c = []); c.push(q); }
   sansConflit(boites);
-  return { boites, collisions: fin, lierres, arbres: arbresOk, herbes, voitures, gravats, cables, H, zones, notes, trouvailles, emetteur: H.emetteur, lampes, lieux, grimpe, enseignes, buissons, parc, fouilles, ateliers, toits };
+  return { boites, collisions: fin, lierres, arbres: arbresOk, herbes, voitures, gravats, cables, H, zones, notes, trouvailles, emetteur: H.emetteur, lampes, lieux, grimpe, enseignes, buissons, parc, fouilles, ateliers, toits, dessous };
 }
 
 // deux faces exactement dans le même plan clignotent à l'écran : on rentre un peu celle qui doit rester cachée (seulement à l'affichage)

@@ -9,8 +9,10 @@ export class Guide {
       ['manger', q === 'manger' && !!mange, c >= 0 ? [[String(c + 1), 'manger']] : [['Tab', 'ouvrir le sac']], !!p.repas],
       ['courir', p.repas && J.sol && m.pas > 12, [['Maj', 'courir']], m.court > .6],
       ['batir', (q === 'plancher' && b.combien('bois') >= 2 || q === 'echelle' && b.combien('bois') >= 4 && b.combien('corde') > 0) && !A.base.actif, [['B', 'construire']], A.base.actif],
-      ['bas', !!p.bas && J.p.y < 4, [['C', 'marcher sans bruit']], m.bas > 1],
+      ['glisser', p.lec.includes('courir') && J.sol && m.pas > 90 && Math.hypot(J.v.x, J.v.z) > 5.4, [['C', 'en courant : glisser, passer dessous ou faucher']], !!J.aGlisse], ['bas', !!p.bas && J.p.y < 4, [['C', 'marcher sans bruit']], m.bas > 1],
+      ['lancer', p.remonte && b.combien('bouteille') > 0 && J.p.y < 6 && A.menace?.() && A.bar.l.includes('bouteille'), [[String(A.bar.l.indexOf('bouteille') + 1), 'lancer la bouteille : ils iront voir là-bas']], !!p.lance],
       ['soin', (p.pv ?? 100) < 65 && b.combien('pansement') > 0, [['H', 'te soigner']], !!this.soigne],
+      ['musique', !!p.baladeur && J.p.y < -2.5, [['T', 'mettre la musique']], !!this.musique || !!p.baladeur?.vu],
       ['sac', p.sac.length >= 2 && (p.repas || q !== 'manger') && q !== 'pont', [['Tab', 'ouvrir le sac']], !!this.sacVu],
       ['carnet', !!h && A.journal.etat().i >= 1 && p.sac.length > 0, [['J', "ton carnet : ce qu'il faut faire"]], !!this.carnetVu] ];
   }

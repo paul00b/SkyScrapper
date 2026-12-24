@@ -22,6 +22,7 @@ const CHAIR = {
 const ROBES = [[.75, .78, .82], [.16, .16, .17], [1.35, .74, .36], [1.0, .92, .80], [.55, .50, .44], [1.9, 1.85, 1.7]];
 const octets = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
+export const MATS_BETES = []; // leur lumière d'ambiance baisse sous terre, comme le reste
 export function creerAnimaux({ scene, monde, son, uN, data = null }) {
   const C = monde.collisions, R = hasard(4242), entre = (a, b) => a + (b - a) * R(), chance = p => R() < p, bord = 440, parc = monde.parc, O = new THREE.Object3D(), M4 = new THREE.Matrix4(), col = new THREE.Color(), fr = new THREE.Frustum(), sph = new THREE.Sphere(); O.rotation.order = 'YXZ';
   const sol = (x, z, y = 1.2, h = 3.2) => { const r = C.rayon(x, y, z, 0, -1, 0, h); return r ? y - r.t : null; }, dansZone = (x, z) => monde.zones.some(q => Math.abs(x - q.x) < q.hx + .4 && Math.abs(z - q.z) < q.hz + .4);
@@ -38,7 +39,7 @@ export function creerAnimaux({ scene, monde, son, uN, data = null }) {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('color', new THREE.BufferAttribute(co, 3)); g.setAttribute('aSi', new THREE.BufferAttribute(new Float32Array(bSi), 4)); g.setAttribute('aSw', new THREE.BufferAttribute(sw, 4)); g.setIndex(new THREE.BufferAttribute(bIdx, 1)); if (m.ve) g.setAttribute('aVe', new THREE.BufferAttribute(new Float32Array(octets(m.ve)), 1));
     const max = o.max || (nom === 'chat' ? 16 : 26), aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), aB = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); aA.setUsage(THREE.DynamicDrawUsage); aB.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aA', aA); g.setAttribute('aB', aB); let aT = null; if (m.ve) { aT = new THREE.InstancedBufferAttribute(new Float32Array(max * 4).fill(1), 4); aT.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', aT); }
     const t = m.mat[0] === '=' ? lots[m.mat.slice(1)].tex : new THREE.DataTexture(new Uint16Array(octets(m.mat).buffer), m.os * 3, m.images, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0, side: THREE.DoubleSide }); mat.envMapIntensity = .85;
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0, side: THREE.DoubleSide }); mat.envMapIntensity = .85; MATS_BETES.push(mat);
     mat.onBeforeCompile = s => {
       s.uniforms.tOs = { value: t }; s.uniforms.uN = { value: uN };
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>

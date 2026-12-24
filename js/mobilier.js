@@ -30,6 +30,11 @@ export class Mobilier {
         .replace('#include <aomap_fragment>', '{ vec3 ch=mix(vec3(1.),vec3(1.85,1.56,1.18),step(vMq.y,.99)*(1.-uMe.z)); reflectedLight.indirectDiffuse*=pow(vMq.y,.8)*ch*mix(.62,1.,oM.x); } reflectedLight.indirectSpecular*=vMq.y*vMq.y*mix(.4,1.,oM.x);');
     }; return m;
   }
+  // le même modèle, mais tenu en main : la prise est en 0, le bout part vers +z, le tranchant vers -y
+  tenue(nom, ech, prise, sens) {
+    const r = M.ref[nom]; if (!r) return null; const b = this.g[r.i][0], g = new THREE.BufferGeometry(); g.index = b.index; for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, b.attributes[a]); g.setAttribute('aM', new THREE.InstancedBufferAttribute(new Float32Array([r.i, .6, .37, .22]), 4)); const im = new THREE.InstancedMesh(g, this.m, 1), m = new THREE.Matrix4(); if (sens === 'x') m.set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1); else m.set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+    m.multiply(new THREE.Matrix4().makeScale(ech, ech, ech)).multiply(new THREE.Matrix4().makeTranslation(...prise)); im.setMatrixAt(0, m); im.setColorAt(0, this.col.setRGB(1, 1, 1)); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.userData.lum = v => { const a = g.attributes.aM; if (Math.abs(a.array[1] - v) > .01) { a.array[1] = v; a.needsUpdate = true; } }; return im;
+  }
   ranger() { this.cases.clear(); for (const o of M.l) { const k = Math.floor(o.x / 16) * 4096 + Math.floor(o.z / 16); let l = this.cases.get(k); if (!l) this.cases.set(k, l = []); l.push(o); } this.x = 1e9; }
   // seulement ce qui est près : deux niveaux de détail, une pile d'instances par modèle
   maj(dt, p, k = 1) { if (M.neuf) { M.neuf = 0; this.t = 0; this.x = 1e9; }

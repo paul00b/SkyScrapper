@@ -24,15 +24,16 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | --- | --- |
 | Z Q S D | Marcher |
 | Maj | Courir, ou grimper à la corde |
-| Espace | Sauter, grimper devant un rebord, du lierre ou une échelle |
-| C | S'accroupir |
+| Espace | Sauter, grimper devant un rebord, du lierre ou une échelle. En courant : passer par-dessus un muret ou une voiture |
+| C | S'accroupir. En courant : glisser |
 | E | Fouiller, lire, dormir, réparer un pont, rallumer un feu, descendre en rappel au bord d'un toit |
 | Clic gauche | Crochet ou grappin |
 | Clic droit | Frapper, tendre l'arc |
-| 1 à 6 | Objets de la barre |
+| 1 à 6 | Objets de la barre. Une bouteille se lance là où tu regardes |
 | Tab / J | Sac / carnet (objectifs et notes) |
 | B | Construire |
 | F | Lampe |
+| T | Baladeur |
 | H | Se soigner |
 | ² ou F2 | Menu de triche |
 | Échap | Pause |
@@ -46,14 +47,15 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/jeu.js` | Boucle, commandes, caméra, réglages, sauvegarde |
 | `js/monde.js`, `quartiers.js`, `magasins.js`, `murs.js` | La ville, générée au chargement, et les collisions |
 | `js/toits.js` | Les campements sur les toits, les ponts et les câbles à réparer |
+| `js/dessous.js` | Les caves, les galeries et le métro |
 | `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
 | `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
 | `js/joueur.js`, `perso.js`, `crochet.js`, `voiles.js`, `armes.js` | Déplacements, corps, crochet et rappel, parachutes, armes |
 | `js/infectes.js`, `animaux.js`, `etrange.js` | Zombies, animaux et chasse, présences |
-| `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js` | Objets, menus, construction, choses à trouver |
-| `js/journal.js`, `guide.js` | Chapitres, notes, et premiers pas |
+| `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js`, `lancer.js` | Objets, menus, construction, choses à trouver, bouteilles à lancer |
+| `js/journal.js`, `histoire.js`, `guide.js` | Chapitres, notes, suite de l'histoire (attention, ça raconte la fin), et premiers pas |
 | `js/triche.js` | Menu de triche |
-| `js/son.js` | Sons |
+| `js/son.js`, `musique.js` | Sons, et morceaux du baladeur composés par le code |
 | `modeles/` | Personnage, zombies, animaux, plantes, matières et voix, en fichiers compacts |
 
 ## Crédits
