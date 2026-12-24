@@ -1,4 +1,5 @@
 // La grande ville : les quartiers autour du centre et les bâtiments où l'on peut entrer
+import { vraisMeubles } from './meubles.js';
 import { T, C, ETAGE as E } from './monde.js';
 
 export const REGION = (i, j) => Math.max(Math.abs(i), Math.abs(j)) <= 2 ? 'centre' : i < 0 && j < 0 ? 'eau' : i > 0 && j < 0 ? 'usine' : i > 0 && j > 0 ? 'parc' : i < 0 && j > 0 ? 'barres' : 'ville';
@@ -16,7 +17,7 @@ export function solY(x, z) {
 
 export function quartiers(K) {
   const { B, R, entre, chance, lierre, lierreBord, tour4, garde, toit, logements, bureaux, squelette, petits, lianesSol, pont, arbres, herbes, voitures, gravats, H, zones, notes, echelles, lampes, enseignes, fouilles } = K;
-  const parmi = l => l[Math.floor(R() * l.length)], BOIS = [.24, .145, .08], BOISC = [.38, .26, .15], TISSU = [[.30, .33, .27], [.34, .20, .16], [.20, .25, .31], [.42, .37, .27], [.27, .20, .27]], BLANC = [.55, .55, .50], MURS = [[.46, .43, .33], [.35, .42, .36], [.46, .35, .29], [.34, .39, .43], [.50, .48, .41]];
+  const parmi = l => l[Math.floor(R() * l.length)], BOIS = [.24, .145, .08], BOISC = [.38, .26, .15], TISSU = [[.30, .33, .27], [.34, .20, .16], [.20, .25, .31], [.42, .37, .27], [.27, .20, .27]], BLANC = [.55, .55, .50], MURS = [[.46, .43, .33], [.35, .42, .36], [.46, .35, .29], [.34, .39, .43], [.50, .48, .41]]; TISSU.forEach(c => { c.mt = .05; }); BLANC.mt = .20; BOIS.mt = BOISC.mt = 0;
   const M9 = { t: 9, mousse: .1, cl: 2 };
 
   /* ---------- repère local : l'entrée regarde toujours vers +z, puis on tourne par quarts */
@@ -86,7 +87,7 @@ export function quartiers(K) {
       tapis(x, y, z, a, b) { P(x, y, z, a, .015, b, parmi(TISSU), { ...ns, ry: entre(-.15, .15) }); },
       bureau(x, y, z, s) { fo('bureau', x, y + .7, z); f.table(x, y, z, 1.5, .75); P(x, y + .76, z + s * .15, .55, .36, .05, C.sombre, { ...ns, ry: entre(-.4, .4) }); f.chaise(x + entre(-.2, .2), y, z - s * .75, s > 0 ? Math.PI : 0); if (chance(.5)) P(x + .5, y + .75, z, .22, .06, .3, BLANC, ns); },
       pupitre(x, y, z, s) { P(x, y + .66, z, .7, .04, .5, BOISC, ns); for (const i of [-1, 1]) P(x + i * .31, y, z, .04, .66, .4, C.acier, { ...ns, t: T.METAL }); f.chaise(x, y, z - s * .55, s > 0 ? Math.PI : 0); r.P(x, y + .33, z, .5, .66, .3, { cache: true }); },
-    }; return f;
+    }; return vraisMeubles(f, r, amb, C, BOIS, BOISC, BLANC, TISSU);
   }
   const PIECES = {
     logement: ['chambre', 'salon', 'cuisine', 'chambre', 'bain', 'vide'], hotel: ['hotel', 'hotel', 'hotel', 'vide'], hopital: ['lits', 'lits', 'lits', 'soins'], ecole: ['classe', 'classe', 'classe', 'reserve'], bureau: ['bureaux', 'bureaux', 'reunion', 'reserve'],

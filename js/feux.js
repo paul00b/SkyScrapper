@@ -15,7 +15,7 @@ export class Feux {
        else if(s<2.5){ t=fract(uT*.16+aK.y); p+=vec3(d.x*.4+uVent.x*t*1.6,.9+t*4.6,d.y*.4+uVent.y*t*1.6); ta=mix(.45,1.7,t); tr=g+uT*.3*(vG-.5); vA=smoothstep(0.,.2,t)*(1.-smoothstep(.35,1.,t))*.20; }
        else if(s<3.5){ t=fract(uT*.0125+aK.y); float H=4.+t*66.; p+=vec3(uVent.x*(H*.10+t*t*17.)+d.x*(1.+t*5.),H,uVent.y*(H*.10+t*t*17.)+d.y*(1.+t*5.)); p.x+=sin(H*.13+uT*.10)*1.1*t; ta=mix(1.5,12.,pow(t,.75)); tr=g+uT*.05*(vG-.5); vA=smoothstep(0.,.06,t)*(1.-smoothstep(.55,1.,t))*.80; }
        else { t=0.; p.y+=.55; ta=2.4+uMe.z*3.2; vA=(.10+.32*uMe.z)*(.92+.08*sin(uT*9.+g)*sin(uT*13.7)); }
-       vV=t; vP=p; vec4 v=viewMatrix*vec4(p,1.); float D=-v.z; if(s<1.5||s>1.5&&s<2.5) vA*=1.-smoothstep(70.,120.,D); if(s>2.5&&s<3.5){ vA*=smoothstep(9.,26.,D); ta*=1.+D*.0012; } vec2 c=position.xy; if(s<.5) c.y=(c.y+.18)*1.75; if(s>.5&&s<1.5) c.y*=2.2; if(tr!=0.){ float a=sin(tr),b=cos(tr); c=mat2(b,-a,a,b)*c; } v.xy+=c*ta; if(s>3.5) v.z+=.5; gl_Position=projectionMatrix*v; if(vA<.004) gl_Position=vec4(2.,2.,2.,1.); }`;
+       if(s<2.5||s>3.5){ p=aO.xyz+(p-aO.xyz)*aK.z; ta*=aK.z; } vV=t; vP=p; vec4 v=viewMatrix*vec4(p,1.); float D=-v.z; if(s<1.5||s>1.5&&s<2.5) vA*=1.-smoothstep(70.,120.,D); if(s>2.5&&s<3.5){ vA*=smoothstep(9.,26.,D); ta*=1.+D*.0012; } vec2 c=position.xy; if(s<.5) c.y=(c.y+.18)*1.75; if(s>.5&&s<1.5) c.y*=2.2; if(tr!=0.){ float a=sin(tr),b=cos(tr); c=mat2(b,-a,a,b)*c; } v.xy+=c*ta; if(s>3.5) v.z+=.5; gl_Position=projectionMatrix*v; if(vA<.004) gl_Position=vec4(2.,2.,2.,1.); }`;
     const fs = `uniform sampler2D uN; uniform float uT; uniform vec3 uB0,uB1,uBS; uniform vec4 uMe; varying vec2 vU; varying float vS,vA,vV,vG; varying vec3 vP; varying float vX;
       void main(){ vec2 u=vU-.5; float r=length(u)*2.; vec3 c; float a;
        if(vS<.5){ vec2 q=vU; float n=texture2D(uN,vec2(q.x*.35+vG,q.y*.30-uT*.55+vG*3.)).g*.6+texture2D(uN,vec2(q.x*.8+vG*2.,q.y*.6-uT*.9)).b*.4; float la=mix(.92,.10,smoothstep(.10,1.,q.y)); float f=1.-smoothstep(la*.25,la,abs(u.x)*2.+(n-.5)*.85); f*=smoothstep(0.,.10,q.y)*(1.-smoothstep(.62,1.,q.y+(n-.5)*.5)); float ch=clamp(f*(1.15-vV)*(1.2-q.y*.6),0.,1.); c=mix(vec3(1.9,.30,.03),vec3(4.6,1.75,.34),smoothstep(.12,.50,ch)); c=mix(c,vec3(7.5,4.6,1.9),smoothstep(.52,.95,ch)); a=f*vA; gl_FragColor=vec4(c*a,a*.12); return; }
@@ -26,9 +26,11 @@ export class Feux {
        gl_FragColor=vec4(c*a,a); }`;
     this.m = new THREE.ShaderMaterial({ uniforms: base, vertexShader: vs, fragmentShader: fs.replace(' varying float vX;', ''), transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, fog: false });
   }
+  // la flamme de la torche suit la main
+  suivre(p) { const a = this.mesh?.geometry.attributes.aO; if (!a) return; for (let i = 0; i < a.count; i++) a.setXYZ(i, p.x, p.y, p.z); a.needsUpdate = true; }
   // l : [x, y, z, colonne ?, taille ?]
   poser(l) {
-    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!l.length) return; const O = [], K = []; l.forEach(([x, y, z, loin = 1], f) => { for (const [s, n] of SORTES) if (s !== 3 || loin) for (let i = 0; i < n; i++) { O.push(x, y, z, f); K.push(s, (i + .37) / n, 0); } });
+    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!l.length) return; const O = [], K = []; l.forEach(([x, y, z, loin = 1, ta = 1], f) => { for (const [s, n] of SORTES) if (s !== 3 || loin) for (let i = 0; i < n; i++) { O.push(x, y, z, f); K.push(s, (i + .37) / n, ta); } });
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); g.setAttribute('aO', new THREE.InstancedBufferAttribute(new Float32Array(O), 4)); g.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(K), 3)); g.instanceCount = O.length / 4; const m = this.mesh = new THREE.Mesh(g, this.m); m.frustumCulled = false; m.renderOrder = 5; this.scene.add(m);
   }
 }

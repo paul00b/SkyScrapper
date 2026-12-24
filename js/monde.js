@@ -2,6 +2,7 @@
 import { batirMurs } from './murs.js';
 import { batirMagasins } from './magasins.js';
 import { batirToits, MOTS_TOITS } from './toits.js';
+import { M as MB } from './meubles.js';
 import * as THREE from 'three';
 import { quartiers, mobilierUrbain, solY, EAU, TROUS } from './quartiers.js';
 export { solY, EAU };
@@ -108,10 +109,12 @@ export function construire(graine = 7, occupes = []) {
   const E = new THREE.Euler(), M = new THREE.Matrix4(), entre = (a, b) => a + (b - a) * R(), chance = p => R() < p;
 
   // brique de base : tout le quartier est fait avec ça
+  // t : 9 = objet. La décimale dit de quoi il est fait : ,00 bois ,05 tissu ,10 papier ,15 plastique ,20 peint ,30 métal nu ,35 céramique
+  const fait = c => { if (c.mt !== undefined) return c.mt; const [r, g, b] = c, e = r - b; return Math.max(r, g, b) < .075 ? .15 : r >= g && g >= b && e > .035 && r / (b + .01) > 1.38 && (r - g) / e > .22 && (r - g) / e < .74 && r < .62 ? 0 : .20; };
   function B(x, y, z, sx, sy, sz, o = {}) {
-    const b = { x, y, z, hx: sx / 2, hy: sy / 2, hz: sz / 2, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0, t: o.t ?? T.BETON, c: o.c || C.gris, mousse: o.mousse ?? .5, g: o.g ?? R() * 100, m: null, int: o.int || 0, cl: o.cl ?? 1 }; { const a = [sx, sy, sz].sort((u, v) => v - u); b.gros = o.gros ?? (b.cl !== 2 && (sx * sy * sz > 60 || (a[0] > 18 && a[1] > .8))); }
+    const b = { x, y, z, hx: sx / 2, hy: sy / 2, hz: sz / 2, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0, t: o.t === 9 ? 9 + fait(o.c || C.gris) : o.t ?? T.BETON, c: o.c || C.gris, mousse: o.mousse ?? .5, g: o.g ?? R() * 100, m: null, int: o.int || 0, cl: o.cl ?? 1 }; { const a = [sx, sy, sz].sort((u, v) => v - u); b.gros = o.gros ?? (b.cl !== 2 && (sx * sy * sz > 60 || (a[0] > 18 && a[1] > .8))); }
     if (b.rx || b.ry || b.rz) { M.makeRotationFromEuler(E.set(b.rx, b.ry, b.rz, 'YXZ')); const e = M.elements; b.m = [e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]]; }
-    if (!o.cache) boites.push(b); if (o.solide !== false) solides.push(b); return b;
+    if (!o.cache && !MB.muet) boites.push(b); if (o.solide !== false) solides.push(b); return b;
   }
   const lierre = (x, y, z, ry, w, l) => lierres.push({ x, y, z, ry, w, l, g: R() });
   // lierre le long d'un bord (n = direction vers l'extérieur)
@@ -382,7 +385,7 @@ function poserAteliers(B, col, zones, H, lampes) {
     P(0, .84, 0, 1.9, .08, .74, { c: bois }); for (const i of [-1, 1]) for (const j of [-1, 1]) P(i * .86, 0, j * .29, .09, .84, .09, { c: [.24, .16, .09], solide: false }); P(0, .22, 0, 1.7, .04, .6, { c: [.28, .19, .11], solide: false }); P(0, 1.12, -.36, 1.9, .78, .03, { c: [.20, .17, .13], solide: false }); B(x, Y + .42, z, dx ? .7 : 1.8, .84, dx ? 1.8 : .7, { cache: true });
     P(-.62, .92, .22, .20, .15, .26, fer); P(-.62, .98, .38, .16, .11, .06, fer); P(-.62, .97, .44, .03, .03, .22, fer); // étau
     for (let i = 0; i < 7; i++) { const h = .18 + R() * .26; P(-.75 + i * .24, 1.86 - h - R() * .04, -.33, .035 + R() * .03, h, .02, { ...fer, c: i % 3 ? C.acier : [.45, .12, .06] }); } P(.55, .92, -.12, .42, .20, .26, { c: [.42, .12, .07], t: T.METAL, solide: false }); P(.18, .92, .12, .18, .06, .12, { c: [.40, .31, .18], solide: false }); P(.40, .26, 0, .5, .3, .4, { c: [.40, .29, .17], solide: false });
-    P(-.10, .92, -.20, .12, .04, .12, fer); P(-.10, .96, -.20, .07, .13, .07, { t: 10, c: [1.0, .58, .20], solide: false }); P(-.10, 1.09, -.20, .11, .03, .11, fer); lampes.push([x + dz * -.10 + dx * .20, Y + 1.35, z + dx * -.10 + dz * .20, 1]);
+    { const q = { x: x + dz * -.10 + dx * .16, y: Y + .921, z: z + dx * -.10 + dz * .16 }; (H.flacons ??= []).push({ ...q, k: 4, s: 1.35, amb: .6, sol: 0 }); (H.lueurs ??= []).push([q.x, q.y + .098, q.z, 0, .62]); } lampes.push([x + dz * -.10 - dx * .06, Y + 1.72, z + dx * -.10 - dz * .06, 1]);
     l.push({ x: x - dx * .05, y: Y + 1.0, z: z - dz * .05, dx, dz }); }
   return l;
 }

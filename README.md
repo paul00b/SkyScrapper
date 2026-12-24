@@ -46,7 +46,8 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/jeu.js` | Boucle, commandes, caméra, réglages, sauvegarde |
 | `js/monde.js`, `quartiers.js`, `magasins.js`, `murs.js` | La ville, générée au chargement, et les collisions |
 | `js/toits.js` | Les campements sur les toits, les ponts et les câbles à réparer |
-| `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js` | Image, plantes et matières, lumière, météo, feux et fumée |
+| `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
+| `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
 | `js/joueur.js`, `perso.js`, `crochet.js`, `voiles.js`, `armes.js` | Déplacements, corps, crochet et rappel, parachutes, armes |
 | `js/infectes.js`, `animaux.js`, `etrange.js` | Zombies, animaux et chasse, présences |
 | `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js` | Objets, menus, construction, choses à trouver |
@@ -59,7 +60,7 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 
 - [three.js](https://threejs.org) 0.170, licence MIT (`js/lib/three-LICENSE.txt`).
 - Mannequin et animations : Universal Animation Library 1 et 2 de [Quaternius](https://quaternius.com), CC0.
-- Arbres, plantes, rochers, bois mort et matières (béton, brique, bitume, enduit, feuilles mortes) : [Poly Haven](https://polyhaven.com), CC0, allégés pour le jeu.
+- Arbres, plantes, rochers, bois mort, meubles, caisses, bidons et matières (béton, brique, bitume, enduit, bois, rouille, feuilles mortes) : [Poly Haven](https://polyhaven.com), CC0, allégés pour le jeu.
 - Cerf, biche, renard et chiens : Quaternius, CC0. Le chat est un renard remodelé.
 - Voix des zombies : « Zombies Sound Pack » d'artisticdude et bruits d'impact, CC0, via C-Dogs SDL.
 - Le reste (ville, objets, autres sons) est fabriqué par le code.

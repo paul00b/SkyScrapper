@@ -1,5 +1,6 @@
 // Les toits des barres : le campement du réveil, les ponts de corde à réparer, les câbles tendus, les portes barricadées, l'échelle qu'on déroule
 import * as THREE from 'three';
+import { M as MB, objet, al } from './meubles.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, HAUT = 27.5, BAS = 20.7, GRAND = 30.6;
 const BOIS = [.34, .23, .13], BOISF = [.22, .15, .085], CORDE = [.40, .32, .19];
@@ -78,7 +79,14 @@ export function batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, 
     eolienne(q, h = 4.6) { q.Q(0, 0, 0, .13, h, .13, met); q.Q(0, h, .08, .20, .22, .5, { t: T.METAL, c: C.acier, ...ns }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; q.Q(Math.sin(a) * .85, h + .11 + Math.cos(a) * .85 - .85, .36, .16, 1.7, .03, { t: T.METAL, c: [.48, .47, .42], rz: -a, ...ns }); } q.Q(0, h + .02, -.52, .03, .34, .5, { t: T.METAL, c: [.36, .12, .07], ...ns }); },
     cage(q) { q.Q(0, .3, 0, 1.6, .05, .8, { c: BOIS }); q.Q(0, 1.15, 0, 1.7, .06, .9, { c: BOISF }); for (const x of [-.78, 0, .78]) for (const z of [-.38, .38]) q.Q(x, 0, z, .05, 1.16, .05, { c: BOISF, ...ns }); for (let i = 0; i < 11; i++) for (const z of [-.38, .38]) q.Q(-.70 + i * .14, .34, z, .012, .8, .012, { ...met, ...ns }); q.Q(0, 0, 0, 1.6, 1.2, .8, { cache: true }); },
     // des ampoules qui tiennent encore, sur un petit panneau solaire
-    guirlande(a, b, f = .45) { const n = Math.max(4, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .75)); for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t) - f * 4 * t * (1 - t), z = lerp(a[2], b[2], t); if (i % 4 !== 3) B(x, y - .06, z, .055, .075, .055, { t: 10, c: [1.0, .56, .20], solide: false, cl: 1 }); } cables.push([a, b, f, .010]); lampes.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - f - .1, (a[2] + b[2]) / 2, 1, 1.5]); } };
+    guirlande(a, b, f = .45) { const n = Math.max(4, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .75)); for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t) - f * 4 * t * (1 - t), z = lerp(a[2], b[2], t); if (i % 4 !== 3) (H.lueurs ??= []).push([x, y - .075, z, 1]); } cables.push([a, b, f, .010]); lampes.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - f - .1, (a[2] + b[2]) / 2, 1, 1.5]); } };
+
+  // les vrais modèles par-dessus : bidons, caisses, chaises, tables
+  if (MB.vrais) { const met = (n, q, o = {}, x = 0, y = 0, z = 0, a = 0) => { const [X, Z] = q.W(x, z); objet(n, X, q.Y + y, Z, q.th + a, o); }, h = (q, k) => { const [X, Z] = q.W(0, 0); return al(X, Z, k); }, ton = q => { const v = .75 + .32 * h(q, 3); return [v, v * .98, v * .95]; }, V = {
+    bidon(q) { met(['fut1', 'fut2', 'fut3'][Math.floor(h(q, 1) * 3)], q, { h: .88, c: ton(q) }, 0, 0, 0, h(q, 2) * 6); if (h(q, 4) < .45) met(h(q, 5) < .6 ? 'jerrican1' : 'jerrican2', q, { h: .46, c: ton(q) }, .46, 0, .22, h(q, 6) * 6); },
+    caisse(q, s = .7) { met(h(q, 1) < .55 ? 'caisse1' : 'caisse2', q, h(q, 1) < .55 ? { w: s * 1.2, h: s * .74, d: s, c: ton(q) } : { w: s * .82, h: s * .74, d: s * 1.35, c: ton(q) }, 0, 0, 0, h(q, 1) < .55 ? 0 : Math.PI / 2); if (h(q, 7) < .3) met('boite', q, { h: .26, c: ton(q) }, .1, s * .74, 0, h(q, 8) * 3); else if (h(q, 7) < .55) met('lanterne', q, { h: .42, c: ton(q) }, -.15, s * .74, .05, h(q, 8) * 6); },
+    chaise(q) { const p = h(q, 1) < .65; met(p ? 'chaise4' : 'chaise2', q, { h: p ? .86 : 1.0, s: .96, c: ton(q) }); }, table(q, w = 1.8) { met('table1', q, { w, h: .77, d: .82, c: ton(q) }); if (h(q, 2) < .6) met('lampe', q, { h: .44 }, w * .3, .77, .1, h(q, 3) * 6); } };
+    for (const k in V) { const v = G[k]; G[k] = (...a) => { MB.muet++; v(...a); MB.muet--; V[k](...a); }; } }
 
   /* ---- on fait de la place : ce qui traînait sur ces toits s'en va, et les bords s'ouvrent là où passe un pont */
   const pres = new Set(), enB = new Set(), enS = new Set(), morts = new Set(), cadres = [[-300, 299, 25, 19], ...Object.entries(TOITS).map(([k, [x, z, q, , w = k === 'L' ? 23.1 : 13.2, d = k === 'L' ? 7.9 : 6.65]]) => [x, z, (q ? d : w) + 2, (q ? w : d) + 2])], ici = b => b.x < -30 && b.z > 60 && b.y > 2 && b.y < 32 && cadres.some(c => Math.abs(b.x - c[0]) < c[2] + b.hx && Math.abs(b.z - c[1]) < c[3] + b.hz); for (const b of boites) if (ici(b)) { pres.add(b); enB.add(b); } for (const b of solides) if (ici(b)) { pres.add(b); enS.add(b); }

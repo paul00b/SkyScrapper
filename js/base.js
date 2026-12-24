@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Feux } from './feux.js';
 import { T, C, solY } from './monde.js';
 import { bordDevant } from './crochet.js';
+import { M as MV, objet } from './meubles.js';
 
 const G = 3, BOIS = [.34, .23, .13], BOISF = [.24, .16, .09], TOLE = [.30, .33, .33];
 export const PIECES = {
@@ -47,7 +48,7 @@ export class Base {
   refaire() {
     this.jour = this.partie.jour || 0; for (const p of this.l) if (p.k === 'bac') p.e = pousse(p, this.jour);
     for (const i of this.ids) this.C.retirer(i); this.ids = []; for (const v of this.ech) { const l = this.grimpe.get(v.k); l.splice(l.indexOf(v), 1); } this.ech = []; for (const x of this.lum || []) { const i = this.lampes.indexOf(x); if (i >= 0) this.lampes.splice(i, 1); } this.lum = []; if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.dispose(); this.mesh = null; } this.cables.clear(); this.points = []; const tout = [];
-    for (const p of this.l) { const l = []; planches(p, l); for (const b of l) { tourner(b); if (b.solide) this.ids.push(this.C.ajouter({ ...b, piece: p })); if (!b.cache) tout.push(b); }
+    MV.base.length = 0; MV.neuf = 1; for (const p of this.l) { const l = []; planches(p, l); if (MV.vrais && p.k === 'coffre') { for (const b of l) b.cache = true; objet('caisse1', p.x, p.y, p.z, p.r || 0, { w: 1.12, h: .62, d: .68, sale: .15 }, MV.base); } if (MV.vrais && p.k === 'couchage') { l[1].cache = true; objet('coussin', p.x - Math.sin(p.r || 0) * .78, p.y + .08, p.z - Math.cos(p.r || 0) * .78, p.r || 0, { w: .62, h: .15, d: .36, sale: .3 }, MV.base); } for (const b of l) { tourner(b); if (b.solide) this.ids.push(this.C.ajouter({ ...b, piece: p })); if (!b.cache) tout.push(b); }
       if (p.k === 'feu') { const x = [p.x, p.y + .95, p.z, 1, 2.1]; this.lum.push(x); this.lampes.push(x); }
       if (p.k === 'tyro' && p.x2 !== undefined) { const a = new THREE.Vector3(p.x, p.y + 2.4, p.z), b = new THREE.Vector3(p.x2, p.y2 + 2.4, p.z2), pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14, q = a.clone().lerp(b, t); q.y -= a.distanceTo(b) * .012 * 4 * t * (1 - t); pts.push(q); } const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 26, .022, 5), this.mCa); m.castShadow = true; this.cables.add(m); }
       if (p.k === 'echelle') { const nx = Math.sin(p.r), nz = Math.cos(p.r), x = p.x + nx * .10, z = p.z + nz * .10, k = Math.floor(x / 6) * 4096 + Math.floor(z / 6), v = { x, y: p.y, z, ry: p.r, w: .9, l: p.l, ech: true, nx, nz, k }; if (!this.grimpe.has(k)) this.grimpe.set(k, []); this.grimpe.get(k).push(v); this.ech.push(v); this.points.push({ t: 'echelle', o: p, v, x: p.x - nx * .55, y: p.y + .2, z: p.z - nz * .55, r: 1.9 }); }

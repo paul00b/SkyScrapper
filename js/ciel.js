@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const SOLEIL = new THREE.Vector3(-.36, .47, -.82).normalize();
 const o3 = () => ({ x: 0, y: 0, z: 0 });
 // valeurs partagées par tous les shaders (objets simples : three les garde par référence)
-export const U = { uSol: { value: { x: SOLEIL.x, y: SOLEIL.y, z: SOLEIL.z } }, uB0: { value: o3() }, uB1: { value: o3() }, uBS: { value: o3() }, uZ0: { value: o3() }, uZ1: { value: o3() }, uNu: { value: o3() }, uMe: { value: { x: 0, y: 0, z: 0, w: 0 } } };
+export const U = { uSol: { value: { x: SOLEIL.x, y: SOLEIL.y, z: SOLEIL.z } }, uB0: { value: o3() }, uB1: { value: o3() }, uBS: { value: o3() }, uZ0: { value: o3() }, uZ1: { value: o3() }, uNu: { value: o3() }, uMe: { value: { x: 0, y: 0, z: 0, w: 0 } }, uDo: { value: 1 } };
 for (const k of ['basic', 'lambert', 'phong', 'toon', 'standard', 'physical', 'points', 'sprite']) if (THREE.ShaderLib[k]) Object.assign(THREE.ShaderLib[k].uniforms, U);
 
 // hauteur du soleil -> couleurs : [hauteur, brume dos au soleil, brume face au soleil, halo, ciel bas, ciel haut, nuages, soleil, force, ambiance]
