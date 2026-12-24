@@ -27,7 +27,7 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | Z Q S D | Marcher |
 | Maj | Courir, ou grimper à la corde |
 | Espace | Sauter, grimper devant un rebord, du lierre ou une échelle. En courant : passer par-dessus un muret ou une voiture |
-| C | S'accroupir. En courant : glisser |
+| C | S'accroupir, et se relever. En courant : glisser |
 | E | Fouiller, lire, dormir, réparer un pont, rallumer un feu, descendre en rappel au bord d'un toit |
 | Clic gauche | Crochet ou grappin |
 | Clic droit | Frapper, tendre l'arc. X frappe aussi |
@@ -51,6 +51,7 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/jeu.js` | Boucle, commandes, caméra, réglages, sauvegarde |
 | `js/monde.js`, `quartiers.js`, `magasins.js`, `murs.js` | La ville, générée au chargement, et les collisions |
 | `js/toits.js` | Les campements sur les toits, les ponts et les câbles à réparer |
+| `js/usines.js` | La ligne électrique, la poulie, les tapis roulants et les machines du quartier des usines |
 | `js/dessous.js` | Les caves, les galeries et le métro |
 | `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
 | `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
