@@ -20,7 +20,7 @@ python3 -m http.server 8000
 
 puis `http://localhost:8000`.
 
-Si ça rame, surtout près de l'eau, baisse la qualité dans les réglages.
+Si ça rame, appuie sur F3 : le compteur donne les images par seconde, puis dit si c'est le processeur ou la carte graphique qui traîne. En qualité « Auto », le jeu s'adapte tout seul.
 
 Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une manette. Le jeu n'est pas prévu pour téléphone.
 
@@ -43,6 +43,7 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | F | Lampe |
 | T | Baladeur |
 | H | Se soigner |
+| F3 | Compteur d'images par seconde : simple, détaillé, masqué |
 | ² ou F2 | Menu de triche |
 | Échap | Pause |
 
@@ -60,7 +61,8 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/dessous.js` | Les caves, les galeries et le métro |
 | `js/portes.js` | Les portes des chambres, qu'on pousse en marchant |
 | `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
-| `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
+| `js/autos.js`, `parc.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
+| `js/fluide.js`, `serre.js` | Compteur, qualité automatique, tri de ce qui se dessine, et lecture des modèles compacts |
 | `js/joueur.js`, `perso.js`, `crochet.js`, `voiles.js`, `armes.js` | Déplacements, corps, crochet et rappel, parachutes, armes |
 | `js/infectes.js`, `traque.js`, `animaux.js`, `etrange.js` | Zombies, poursuites et meute de nuit, animaux et chasse, présences |
 | `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js`, `lancer.js`, `jumelles.js` | Objets, menus, construction, choses à trouver, bouteilles à lancer, jumelles |

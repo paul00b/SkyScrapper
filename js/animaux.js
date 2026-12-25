@@ -1,6 +1,7 @@
 // Les animaux : troupeaux, renards, chats, chiens errants, rats et pigeons
 // Modèles animés : Quaternius (cerf, biche, renard, chiens ; le chat est un renard remodelé), domaine public CC0. Pigeons et rats faits maison.
 import * as THREE from 'three';
+import { deplier, normales } from './serre.js';
 import { hasard, solY } from './monde.js';
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ecart = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
@@ -20,7 +21,7 @@ const CHAIR = {
   rat: { pv: 6, n: 1, cri: 'rat', t: 0, b: [[.05, .03, .11]] }, pigeon: { pv: 8, n: 1, cri: '', t: 0, b: [[.13, .02, .15]] } };
 
 const ROBES = [[.75, .78, .82], [.16, .16, .17], [1.35, .74, .36], [1.0, .92, .80], [.55, .50, .44], [1.9, 1.85, 1.7]];
-const octets = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const octets = s => deplier(s, Uint8Array);
 
 export const MATS_BETES = []; // leur lumière d'ambiance baisse sous terre, comme le reste
 export function creerAnimaux({ scene, monde, son, uN, data = null }) {
@@ -33,12 +34,12 @@ export function creerAnimaux({ scene, monde, son, uN, data = null }) {
   const lots = {}; let cam0 = null;
   function modele(nom, m, o = {}) {
     // certains corps partagent os et triangles avec un autre : on recolle les morceaux
-    let bSi = octets(m.si), bSw = octets(m.sw), bIdx = new Uint16Array(octets(m.idx).buffer); if (m.base) { const b = lots[m.base].brut, col2 = (A, a, B) => { const r = new A.constructor(a + B.length); r.set(A.subarray(0, a)); r.set(B, a); return r; }; bSi = col2(b[0], m.nb * 4, bSi); bSw = col2(b[1], m.nb * 4, bSw); bIdx = col2(b[2], m.ni, bIdx); }
-    const n = m.n, P = new Int16Array(octets(m.pos).buffer), No = new Int8Array(octets(m.nor).buffer), Co = octets(m.cou), g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), no = new Float32Array(n * 3), co = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { p[i] = P[i] / 32767 * m.ech; no[i] = No[i] / 127; co[i] = (Co[i] / 255) ** 2; }
+    let bSi = octets(m.si), bSw = octets(m.sw), bIdx = deplier(m.idx, Uint16Array); if (m.base) { const b = lots[m.base].brut, col2 = (A, a, B) => { const r = new A.constructor(a + B.length); r.set(A.subarray(0, a)); r.set(B, a); return r; }; bSi = col2(b[0], m.nb * 4, bSi); bSw = col2(b[1], m.nb * 4, bSw); bIdx = col2(b[2], m.ni, bIdx); }
+    const n = m.n, P = deplier(m.pos), No = normales(m.nor), Co = octets(m.cou), g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), no = new Float32Array(n * 3), co = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { p[i] = P[i] * m.ech; no[i] = No[i] / 127; co[i] = (Co[i] / 255) ** 2; }
     const sw = new Float32Array(n * 4), W = bSw; for (let i = 0; i < n; i++) { const s = W[i * 4] + W[i * 4 + 1] + W[i * 4 + 2] + W[i * 4 + 3] || 1; for (let k = 0; k < 4; k++) sw[i * 4 + k] = W[i * 4 + k] / s; }
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('color', new THREE.BufferAttribute(co, 3)); g.setAttribute('aSi', new THREE.BufferAttribute(new Float32Array(bSi), 4)); g.setAttribute('aSw', new THREE.BufferAttribute(sw, 4)); g.setIndex(new THREE.BufferAttribute(bIdx, 1)); if (m.ve) g.setAttribute('aVe', new THREE.BufferAttribute(new Float32Array(octets(m.ve)), 1));
     const max = o.max || (nom === 'chat' ? 16 : 26), aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), aB = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); aA.setUsage(THREE.DynamicDrawUsage); aB.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aA', aA); g.setAttribute('aB', aB); let aT = null; if (m.ve) { aT = new THREE.InstancedBufferAttribute(new Float32Array(max * 4).fill(1), 4); aT.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', aT); }
-    const t = m.mat[0] === '=' ? lots[m.mat.slice(1)].tex : new THREE.DataTexture(new Uint16Array(octets(m.mat).buffer), m.os * 3, m.images, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
+    const t = m.mat[0] === '=' ? lots[m.mat.slice(1)].tex : new THREE.DataTexture(deplier(m.mat, Uint16Array, THREE.DataUtils.toHalfFloat), m.os * 3, m.images, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0, side: THREE.DoubleSide }); mat.envMapIntensity = .85; MATS_BETES.push(mat);
     mat.onBeforeCompile = s => {
       s.uniforms.tOs = { value: t }; s.uniforms.uN = { value: uN };
@@ -50,7 +51,7 @@ mat3x4 im(float f){ return os(f,aSi.x)*aSw.x+os(f,aSi.y)*aSw.y+os(f,aSi.z)*aSw.z
         .replace('#include <begin_vertex>', `vec3 transformed=vec4(position,1.)*mP; vLoc=position/${m.ech.toFixed(3)};${m.ve ? 'vTe=aVe>1.5?vec3(aT.w):aVe>.5?aT.xyz:vec3(1.);' : ''}`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc; uniform sampler2D uN;' + (m.ve ? ' varying vec3 vTe;' : '')).replace('#include <color_fragment>', `#include <color_fragment>\n{ float a=texture2D(uN,vLoc.zy*.9+vLoc.x*.3).g,b=texture2D(uN,vLoc.zy*vec2(1.7,4.1)+vLoc.x).b; diffuseColor.rgb*=.62+.42*a+.34*b; ${m.ve ? 'diffuseColor.rgb*=vTe;' : ''} }`);
     };
-    const im = new THREE.InstancedMesh(g, mat, max); im.frustumCulled = false; im.receiveShadow = true; im.count = 0; im.setColorAt(0, col.setRGB(1, 1, 1)); scene.add(im); lots[nom] = { im, aA, aB, m, tex: t, n: 0, max, yeux: m.yeux === '=' ? lots[m.base].yeux : new Float32Array(octets(m.yeux).buffer), brut: m.base ? null : [bSi, bSw, bIdx], aT };
+    const im = new THREE.InstancedMesh(g, mat, max); im.frustumCulled = false; im.receiveShadow = true; im.count = 0; im.setColorAt(0, col.setRGB(1, 1, 1)); scene.add(im); lots[nom] = { im, aA, aB, m, tex: t, n: 0, max, yeux: m.yeux === '=' ? lots[m.base].yeux : deplier(m.yeux), brut: m.base ? null : [bSi, bSw, bIdx], aT };
   }
 
   /* ------------------------------ pigeons et rats : petites formes maison, animées dans le shader */

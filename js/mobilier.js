@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { M } from './meubles.js';
 
-const oct = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; };
+import { deplier, normales } from './serre.js';
 export async function chargerObjets() {
   const base = new URL('modeles/', document.baseURI), L = new THREE.ImageBitmapLoader(); L.setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const d = await fetch(new URL('objets.json', base)).then(r => { if (!r.ok) throw r.status; return r.json(); });
@@ -10,7 +10,7 @@ export async function chargerObjets() {
   const N = d.l.length, [c, r, m] = await Promise.all([pile(d.c, d.t, N, true), pile(d.r, d.t, N, false), pile(d.m, d.t / 2, N, false)]);
   M.vrais = true; d.l.forEach((e, i) => { M.ref[e.n] = { i, d: e.d }; }); return { l: d.l, c, r, m };
 }
-function maille(e, q) { const p = new Int16Array(oct(q.p).buffer), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * e.d[i % 3]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(oct(q.o).buffer), 3, true)); const u = new Uint16Array(oct(q.uv).buffer), U = new Float32Array(u.length); for (let i = 0; i < u.length; i++) U[i] = u[i] / 65535 * e.u; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(oct(q.i).buffer), 1)); return g; }
+function maille(e, q) { const P = deplier(q.p); for (let i = 0; i < P.length; i++) P[i] *= e.d[i % 3]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normales(q.o), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(deplier(q.uv), 2)); g.setIndex(new THREE.BufferAttribute(deplier(q.i, Uint16Array), 1)); return g; }
 
 export class Mobilier {
   constructor({ scene, Sc, D, verre }) { this.verre = verre;

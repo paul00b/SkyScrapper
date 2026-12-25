@@ -251,7 +251,8 @@ void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-
     if ((this.tL -= dt) < 0) { this.tL = 1; let b = null, d = 14; if (feu) for (const t of this.tentes) { const e = Math.hypot(t[3] - feu.x, t[4] - feu.z); if (Math.abs(t[1] - feu.y) < 3 && e < d) { d = e; b = t; } } this.chezT = b; const g = this.gL, i = this.lampes.indexOf(this.iL); g.visible = !!b; if (b) { g.position.set(b[3], b[1] + 1.10, b[4]); this.iL[0] = b[3]; this.iL[1] = b[1] + 1.10; this.iL[2] = b[4]; if (i < 0 && nuit > .35) this.lampes.push(this.iL); } if (i >= 0 && (!b || nuit <= .35)) this.lampes.splice(i, 1); }
     const k = this.chezT ? Math.min(1, Math.max(0, (nuit - .35) * 4)) : 0; this.uLan.value.set(this.iL[0], this.iL[1] - .05, this.iL[2], k * .16); this.vL.color.setRGB(.05 + 6 * k, .04 + 3 * k, .03 + .95 * k);
   }
-  brancher(partie) { this.partie = partie; partie.ponts ??= {}; partie.cables ??= []; partie.portes ??= []; for (const p of this.l) this.tablier(p); for (const c of this.cab) this.cable(c); for (const p of this.portes) this.porte(p); this.Sc.ombres(); }
+  brancher(partie) { this.partie = partie; partie.ponts ??= {}; partie.cables ??= []; partie.portes ??= []; for (const p of this.l) this.tablier(p); for (const c of this.cab) this.cable(c); for (const p of this.portes) this.porte(p); this.planches(); this.Sc.ombres(); }
+  planches() { if (this.mP) { this.scene.remove(this.mP); this.mP.geometry.dispose(); this.mP.dispose(); this.mP = null; } const l = this.portes.flatMap(p => p.bl); if (l.length) this.mP = this.Sc.lot(l, true); } // toutes les portes barricadées en un seul dessin
   entier(p, i) { return !p.trou.includes(i) || !!this.partie.ponts[p.id]?.includes(i); }
   reste(p) { return p.trou.length - (this.partie.ponts[p.id]?.length || 0); }
   // le tablier : cinq lattes par morceau, et ce qui pend au bord des trous
@@ -269,9 +270,9 @@ void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-
     c.m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .022, 5), this.mF); c.m.castShadow = true; this.scene.add(c.m);
   }
   porte(p) {
-    if (p.m) { this.scene.remove(p.m); p.m.geometry.dispose(); p.m.dispose(); p.m = null; } if (p.id2 !== null) { this.C.retirer(p.id2); p.id2 = null; } if (this.partie.portes.includes(p.id)) return; const l = [], k = p.id.charCodeAt(0);
+    p.bl = []; if (p.id2 !== null) { this.C.retirer(p.id2); p.id2 = null; } if (this.partie.portes.includes(p.id)) return; const l = [], k = p.id.charCodeAt(0);
     for (let i = 0; i < 7; i++) { const u = alea(k + i * 5.1), [x, z] = p.W((u - .5) * .16, p.zo + .06 + (i % 2) * .05); l.push(boite(x, p.y + .20 + i * .335, z, 3.5 - u * .3, .21, .045, { ry: p.th, rz: (alea(k + i) - .5) * .20, c: BOIS.map(v => v * (.6 + .55 * u)), g: u * 90, mousse: .2 })); } for (const s of [-1, 1]) { const [x, z] = p.W(s * 1.05, p.zo + .14); l.push(boite(x, p.y + 1.2, z, .16, 2.4, .05, { ry: p.th, rz: s * .10, c: BOISF })); }
-    p.m = this.Sc.lot(l, true); const [x, z] = p.W(0, p.zo + .02); p.id2 = this.C.ajouter({ x, y: p.y + 1.3, z, hx: p.r.q ? .10 : 1.72, hy: 1.3, hz: p.r.q ? 1.72 : .10, m: null, t: 9 });
+    p.bl = l; const [x, z] = p.W(0, p.zo + .02); p.id2 = this.C.ajouter({ x, y: p.y + 1.3, z, hx: p.r.q ? .10 : 1.72, hy: 1.3, hz: p.r.q ? 1.72 : .10, m: null, t: 9 });
   }
   // où en est-on sur ce pont : l'endroit le plus proche, de 0 à 1
   sur(p, J) { const x = J.x - p.A.x, z = J.z - p.A.z, s = x * p.ux + z * p.uz, t = s / p.H; return t < -.02 || t > 1.02 ? null : { s, t, l: z * p.ux - x * p.uz, h: J.y - p.q(Math.max(0, Math.min(1, t))).y }; }
@@ -288,7 +289,7 @@ void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-
   // renvoie ce qu'il faut dire, ou rien
   poser(c, besace) { const mat = c.o.tole ? 'ferraille' : 'bois'; if (!besace.combien(mat)) return { m: c.o.tole ? 'Il me manque de la ferraille.' : 'Il me manque du bois.' }; besace.enlever(mat); (this.partie.ponts[c.o.id] ??= []).push(c.i); this.tablier(c.o); this.Sc.ombres(); this.son.evt('cloue'); const n = this.reste(c.o); return { ok: true, fini: !n, m: n ? '' : c.o.tole ? 'La passerelle tient.' : 'Le pont tient.' }; }
   retendre(c, besace) { if (!besace.combien('corde')) return { m: 'Il me manque une corde.' }; besace.enlever('corde'); this.partie.cables.push(c.o.id); this.cable(c.o); this.Sc.ombres(); this.son.evt('accroche'); return { ok: true, m: 'Le câble est tendu.' }; }
-  ouvrir(p) { this.partie.portes.push(p.id); this.porte(p); this.Sc.ombres(); this.son.evt('casse'); }
+  ouvrir(p) { this.partie.portes.push(p.id); this.porte(p); this.planches(); this.Sc.ombres(); this.son.evt('casse'); }
   tout() { for (const p of this.l) this.partie.ponts[p.id] = [...p.trou]; this.partie.cables = CABLES.map(c => c.id); this.partie.portes = this.portes.map(p => p.id); this.brancher(this.partie); }
   maj(dt, J, vent = 0) { // ça grince et ça balance quand on est dessus
     this.t += dt; const v = Math.hypot(J.v.x, J.v.z); let la = null; for (const p of this.l) { p.g.visible = Math.hypot(J.p.x - (p.A.x + p.B.x) / 2, J.p.z - (p.A.z + p.B.z) / 2) < 240; const o = J.sol && Math.abs(J.p.x - (p.A.x + p.B.x) / 2) < 17 && Math.abs(J.p.z - (p.A.z + p.B.z) / 2) < 17 ? this.sur(p, J.p) : null, ici = o && Math.abs(o.l) < .9 && Math.abs(o.h) < .5 && o.t > .03 && o.t < .97; p.am = lerp(p.am || 0, (ici ? .35 + Math.min(1, v / 5) : .12) * (1 + vent), 1 - Math.exp(-dt * 1.5)); const T = this.t + p.H * 3; p.g.position.set(-p.uz * Math.sin(T * 1.15) * .022 * p.am, -Math.abs(Math.sin(T * (ici ? 3.6 : .9))) * .016 * p.am, p.ux * Math.sin(T * 1.15) * .022 * p.am); if (ici) la = p; }

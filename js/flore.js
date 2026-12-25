@@ -1,7 +1,8 @@
 // La vraie végétation : arbres, fougères, buissons, herbes et lierre photographiés sur des modèles réels
 // Modèles : Poly Haven (CC0), allégés. Si les fichiers ne se chargent pas, la végétation dessinée prend le relais.
 import * as THREE from 'three';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), oct = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), cl = (v, a, b) => v < a ? a : v > b ? b : v;
+import { deplier, normales } from './serre.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a, b) => v < a ? a : v > b ? b : v;
 
 export async function chargerFlore() {
   const base = new URL('modeles/', document.baseURI), /* comme les autres modèles */ L = new THREE.ImageBitmapLoader(); L.setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
@@ -12,7 +13,7 @@ export async function chargerFlore() {
   const [mat, rel] = await Promise.all([pile(['matieres', 'matieres2'], 1024, true), pile(['relief', 'relief2'], 512, false)]).catch(() => [null, null]);
   return { d, basse, lierre, fougere, bois, mat, rel, arbres: [0, 1, 2].map(k => ({ rameaux: a[k * 3], tronc: a[k * 3 + 1], branche: a[k * 3 + 2] })) };
 }
-function maille(m) { const p = new Int16Array(oct(m.p).buffer), P = new Float32Array(m.n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 32767 * m.e; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(oct(m.q).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(oct(m.u).buffer), 2)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(oct(m.i).buffer), 1)); return g; }
+function maille(m) { const P = deplier(m.p); for (let i = 0; i < P.length; i++) P[i] *= m.e; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normales(m.q), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(deplier(m.u), 2)); g.setIndex(new THREE.BufferAttribute(deplier(m.i, Uint16Array), 1)); return g; }
 
 // un paquet de rectangles : [centre, demi-axe x, demi-axe y, case de l'image], éclairés comme une boule de feuillage
 class Cartes {
@@ -34,7 +35,7 @@ export function planterFlore({ F, scene, monde, uT, matFeuille, groupes, suivre,
   /* ---- arbres : au loin des rameaux en grandes cartes, tout près le tronc et les branches d'origine */
   // hauteur du houppier ramenée à celle que le reste du jeu attend (4,5 m x taille)
   const EC = [[1.72, 1.40, 2.35], [1.42, 1.52, 2.45], [.35, .395, 2.35]], T = D.arbres.map((a, k) => {
-    const [ex, ey, gain] = EC[k], c0 = V(...a.c), lis = l => { const f = new Float32Array(oct(l.d).buffer); return l.s.map((s, i) => [V(f[i * 9], f[i * 9 + 1], f[i * 9 + 2]), V(f[i * 9 + 3], f[i * 9 + 4], f[i * 9 + 5]), V(f[i * 9 + 6], f[i * 9 + 7], f[i * 9 + 8]), s]); }, r0 = a.H * .42;
+    const [ex, ey, gain] = EC[k], c0 = V(...a.c), lis = l => { const f = deplier(l.d); return l.s.map((s, i) => [V(f[i * 9], f[i * 9 + 1], f[i * 9 + 2]), V(f[i * 9 + 3], f[i * 9 + 4], f[i * 9 + 5]), V(f[i * 9 + 6], f[i * 9 + 7], f[i * 9 + 8]), s]); }, r0 = a.H * .42;
     const nor = q => { const n = q.clone().sub(c0).normalize(); n.y += .38; return n.normalize(); }, coul = q => { const o = gain * (.52 + .48 * Math.min(1, q.distanceTo(c0) / r0)) * (.80 + .20 * cl((q.y - c0.y) / r0 + .6, 0, 1)); return [o, o, o * .95]; };
     const A = new Cartes(4, 2), B = new Cartes(4, 2); for (const [c, x, y, s] of lis(a.pres)) A.pose(c, x, y, s, nor, coul); let n = 0; for (const [c, x, y, s] of lis(a.large)) { B.pose(c, x, y, s, nor, coul); if (n++ % 5 < 3) B.pose(c, x, V().crossVectors(x, y).normalize().multiplyScalar(y.length() * .9), 4 + (s + 1) % 4, nor, coul); }
     const met = g => g.scale(ex, ey, ex), vent = '.05'; const tr = maille(a.tronc), br = maille(a.branches), lo = maille(a.loin); [tr, br, lo].forEach(met); const fp = met(A.fin()), fl = met(B.fin());
