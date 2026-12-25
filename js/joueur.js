@@ -155,7 +155,7 @@ export class Joueur {
     const d = this.v.length() * dt, n = Math.max(1, Math.ceil(d / .22)), h = dt / n, etait = this.sol; this.sol = false; const vy = this.v.y, va = this.v.length();
     for (let i = 0; i < n; i++) { this.p.addScaledVector(this.v, h); this.resoudre(true, etait); if (this.monte) return; }
     // pendant qu'on franchit une marche, on tient à la hauteur du dessus le temps que le corps soit passé
-    if (this.tMar > 0) { this.tMar -= dt; if (this.etat === 'sol' && this.p.y < this.marche && this.marche - this.p.y < .7 && this.force > .1 && this.veut.dot(this.vMar) > .05 && this.v.y < 3.5) { this.p.y = this.marche; this.v.y = Math.max(0, this.v.y); this.sol = true; this.n.set(0, 1, 0); } else if (this.etat !== 'sol') this.tMar = 0; }
+    if (this.tMar > 0) { this.tMar -= dt; if (this.etat === 'sol' && this.p.y < this.marche && this.marche - this.p.y < .92 && this.force > .1 && this.veut.dot(this.vMar) > .05 && this.v.y < 3.5) { this.p.y = this.marche; this.v.y = Math.max(0, this.v.y); this.sol = true; this.n.set(0, 1, 0); } else if (this.etat !== 'sol') this.tMar = 0; }
     if (!this.sol && etait && this.etat === 'sol' && this.tSaut > .05 && this.v.y < 3.5) { const r = this.C.rayon(this.p.x, this.p.y + .45, this.p.z, 0, -1, 0, .95); if (r && r.ny > .62) { this.p.y += .45 - r.t; this.sol = true; this.n.set(r.nx, r.ny, r.nz); } }
     if (this.etat === 'grimpe') { if (this.sol && !(this.tGr > 0) && this.v.y <= .05 && this.veut.dot(this.mur || this.veut) > -.2) { this.etat = 'sol'; this.prise = null; this.tSol = 0; } else { this.sol = false; return; } }
     if (this.etat === 'rappel') { if (this.sol && this.v.y <= .05) { this.etat = 'sol'; this.tSol = 0; this.rap = null; this.corde.l = this.S.portee; this.corde.t = 1; this.evt('pas', 1); } else this.sol = false; return; }
@@ -168,7 +168,7 @@ export class Joueur {
       for (const b of l) { const c = this.C.capsule(b, p.x, p.y, p.z, RAYON, this.h); if (c && c.d > best) { best = c.d; t = c; t.b = b; } }
       const gs = solY(p.x, p.z); if (p.y < gs && p.y > gs - 1.6) { p.y = gs; this.contact(0, 1, 0); }
       if (!t) return;
-      if (Math.abs(t.ny) < .4) this.boite = t.b; if (pleine && t.ny < .72 && !t.b.m && (etaitSol || this.sol) && this.veut && this.veut.x * t.nx + this.veut.z * t.nz < -.12 * Math.hypot(t.nx, t.nz)) { const h = t.b.y1 - p.y; if (h > .01 && h < (t.b.hx > 1.4 && t.b.hz > 1.4 ? .62 : .42) && this.C.libre(p.x - t.nx * .12, t.b.y1 + .02, p.z - t.nz * .12, RAYON * .8, this.h)) { p.y = t.b.y1 + .005; p.x -= t.nx * .03; p.z -= t.nz * .03; this.marche = p.y; this.tMar = .22; this.vMar = V(-t.nx, 0, -t.nz).normalize(); continue; } }
+      if (Math.abs(t.ny) < .4) this.boite = t.b; if (pleine && t.ny < .72 && !t.b.m && (etaitSol || this.sol || this.etat === 'air' && this.tAir < .14 && this.v.y < .6) && this.veut && this.veut.x * t.nx + this.veut.z * t.nz < -.12 * Math.hypot(t.nx, t.nz)) { const h = t.b.y1 - p.y; if (h > .01 && h < (t.b.hx > 1.4 && t.b.hz > 1.4 ? .86 : .50) && this.C.libre(p.x - t.nx * .12, t.b.y1 + .02, p.z - t.nz * .12, RAYON * .8, this.h)) { p.y = t.b.y1 + .005; p.x -= t.nx * .03; p.z -= t.nz * .03; this.marche = p.y; this.tMar = .22; this.vMar = V(-t.nx, 0, -t.nz).normalize(); continue; } }
       p.x += t.nx * t.d; p.y += t.ny * t.d; p.z += t.nz * t.d; this.contact(t.nx, t.ny, t.nz); if (pleine && Math.abs(t.ny) < .4 && this.essaiEscalade(t)) return;
     }
   }

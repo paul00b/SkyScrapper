@@ -94,7 +94,7 @@ export function batirUsines({ B, T, C, G, rep, fo, H, lampes, lieux, cables, ens
 }
 // ce que disent les mots, dans l'ordre des notes
 export const MOTS_USINES = [
-  ['uA', "« On remettait la ligne en état, pylône après pylône. Dix-huit, d'ici à la centrale. Ils ne montent pas aux échelles. Nous, si. »"],
+  ['uA', "« On remettait la ligne en état, pylône après pylône. Dix-huit, d'ici à la centrale. Au quatrième, un câble part vers l'eau : c'est pour ceux du village, là-bas, sous la tour rouge. »"],
   ['uB', "« Cours, grimpe, attends. Cours, grimpe, attends. Il y a soixante pas entre deux pylônes. On n'en a jamais perdu un seul sur une échelle. »"],
   ['uC', "« Celui-ci est tombé en une nuit. Il n'y avait pas de vent. Pour la ligne, il faudra deux cordes. »"],
   ['uD', "« De là-haut, on a vu les usines s'allumer. Il n'y a plus de courant depuis neuf jours. »"],
@@ -149,14 +149,14 @@ export class Usines {
   agir(c, b) {
     if (c.t === 'vanne') { this.partie.vanne = 1; this.refaire(); this.son.evt('grince', 1); return { ok: true, m: 'La vapeur retombe. Le chemin est libre.' }; }
     if (c.t === 'sifflet') { if (this.c < PHASE.ecoute) return { m: 'Il faut que la pression remonte.' }; this.c = 0; this.sif = false; return { ok: true, m: '' }; }
-    if (c.t === 'ligne') { const n = c.o.n; if (b.combien('corde') < n) return { m: n > 1 ? 'Il te faut deux cordes.' : 'Il te faut une corde.' }; b.enlever('corde', n); this.partie.ligne.push(c.o.id); this.refaire(); this.son.evt('accroche'); return { ok: true, m: 'La ligne est tendue.' }; }
-    if (!b.a('poulie')) return { m: "Le fil part d'un pylône à l'autre. Avec une poulie, on glisserait dessus." }; if (b.p.usure !== false && !b.marche('poulie')) return { m: 'La poulie est grippée. Il faut un établi.' }; return { ok: true, part: [c.i, c.s] };
+    if (c.t === 'ligne') { const n = c.o.n; if (b.combien('corde') < n) return { m: n > 1 ? 'Il me faut deux cordes.' : 'Il me faut une corde.' }; b.enlever('corde', n); this.partie.ligne.push(c.o.id); this.refaire(); this.son.evt('accroche'); return { ok: true, m: 'La ligne est tendue.' }; }
+    if (!b.a('poulie')) return { m: "Le fil part d'un pylône à l'autre. Avec une poulie, je glisserais dessus." }; if (b.p.usure !== false && !b.marche('poulie')) return { m: 'La poulie est grippée. Il faut un établi.' }; return { ok: true, part: [c.i, c.s] };
   }
   tout() { this.partie.ligne = COUPES.map(c => c.id); this.partie.vanne = 1; this.refaire(); }
   maj(dt, J, actif, jour = 1) {
     const p = J.p, d = Math.hypot(p.x - 270, p.z + 265), la = d < 260 && p.y > -3; this.t += dt; this.uT.value = this.t; this.uL.value = .16 + .84 * jour; this.jets.visible = Math.hypot(p.x - 156, p.z + 296) < 150; const pr = la ? cl((260 - d) / 90, 0, 1) : 0; this.pres = pr; if (!actif) { this.son.usine?.(0, 0); return; }
     // le cycle des machines
-    if (la || this.c < PHASE.ecoute) { const av = this.c; this.c += dt; if (this.c > TOUR) { this.c = 0; this.sif = false; } if (this.c < PHASE.siffle && !this.sif) { this.sif = true; if (pr > 0) this.son.sifflet?.({ x: SIFFLET[0], y: 18, z: SIFFLET[2] }, pr); if (la && p.y > -3) { const D = this.partie.usD; if (!D.r) { D.r = 1; this.annonce("L'usine repart toute seule. Personne ne t'entend.", 5); } } this.appeler(p); } if (av < PHASE.tourne && this.c >= PHASE.tourne && la) { const D = this.partie.usD; if (!D.s) { D.s = 1; this.annonce('Plus un bruit. Ils écoutent.', 4); } } }
+    if (la || this.c < PHASE.ecoute) { const av = this.c; this.c += dt; if (this.c > TOUR) { this.c = 0; this.sif = false; } if (this.c < PHASE.siffle && !this.sif) { this.sif = true; if (pr > 0) this.son.sifflet?.({ x: SIFFLET[0], y: 18, z: SIFFLET[2] }, pr); if (la && p.y > -3) { const D = this.partie.usD; if (!D.r) { D.r = 1; this.annonce("L'usine repart toute seule. Personne ne m'entend.", 5); } } this.appeler(p); } if (av < PHASE.tourne && this.c >= PHASE.tourne && la) { const D = this.partie.usD; if (!D.s) { D.s = 1; this.annonce('Plus un bruit. Ils écoutent.', 4); } } }
     const on = this.c > 2.5 && this.c < PHASE.tourne; this.run += ((on ? 1 : 0) - this.run) * (1 - Math.exp(-dt * (on ? .9 : 1.6))); this.son.usine?.(this.run * pr, dt); this.mG.color.setRGB(...(this.c < PHASE.tourne && Math.sin(this.t * 7.5) > .1 ? [3.2, 1.1, .12] : [.05, .02, .01]));
     if (this.run > .02 && la) { this.pas += this.run * 1.9 * dt; this.lattes(this.pas % .8); // on avance avec le tapis
       if (J.sol) for (const t of this.tapis) { const x = p.x - t.A.x, y = p.y - t.A.y, z = p.z - t.A.z, s = x * t.u.x + y * t.u.y + z * t.u.z; if (s < -.2 || s > t.L + .1) continue; const l = Math.abs((x * t.u.z - z * t.u.x) / t.H), h = y - (x * t.u.x + z * t.u.z) / (t.H * t.H) * t.u.y; if (l > .86 || Math.abs(h) > .7) continue; const v = this.run * 1.9 * dt, X = p.x + t.u.x * v, Y = p.y + t.u.y * v, Z = p.z + t.u.z * v; if (this.C.libre(X, Y + .35, Z, .28, 1.2)) { p.x = X; p.y = Y + .004; p.z = Z; } break; } }

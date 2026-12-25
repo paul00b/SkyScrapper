@@ -2,6 +2,8 @@
 
 Un jeu de survie en 3D dans le navigateur. Tu te réveilles seul dans une grande ville abandonnée, reprise par la végétation. Tu grimpes, tu fouilles, tu construis un abri, tu répares ce que tu trouves, et tu évites ce qui marche la nuit.
 
+Le but : réparer l'émetteur de la tour rouge, dont la lampe clignote au loin, pour qu'on t'entende dehors. L'objectif en haut à droite dit quoi faire, pourquoi, et vers où.
+
 En haut, on est à peu près tranquille. Dans la rue, les zombies courent plus vite que toi : le jour, avance accroupi, avec ta corde tout près. La nuit, n'y va pas.
 
 Rien à installer, rien à compiler : ce sont des fichiers statiques.
@@ -36,7 +38,7 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | V | Passer à la première personne, et revenir |
 | A | Jumelles, une fois trouvées. Molette : grossir. E : poser un repère |
 | 1 à 6 | Objets de la barre. Une bouteille se lance là où tu regardes |
-| Tab / J | Sac / carnet (objectifs et notes) |
+| Tab / J | Sac / carnet (le but, les chapitres et les notes) |
 | B | Construire |
 | F | Lampe |
 | T | Baladeur |
@@ -56,12 +58,13 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/usines.js` | La ligne électrique, la poulie, les tapis roulants et les machines du quartier des usines |
 | `js/canaux.js` | Le quartier inondé : le village sur pilotis, la péniche, les barques et la gaffe |
 | `js/dessous.js` | Les caves, les galeries et le métro |
+| `js/portes.js` | Les portes des chambres, qu'on pousse en marchant |
 | `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
 | `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |
 | `js/joueur.js`, `perso.js`, `crochet.js`, `voiles.js`, `armes.js` | Déplacements, corps, crochet et rappel, parachutes, armes |
 | `js/infectes.js`, `traque.js`, `animaux.js`, `etrange.js` | Zombies, poursuites et meute de nuit, animaux et chasse, présences |
 | `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js`, `lancer.js`, `jumelles.js` | Objets, menus, construction, choses à trouver, bouteilles à lancer, jumelles |
-| `js/journal.js`, `histoire.js`, `guide.js` | Chapitres, notes, suite de l'histoire (attention, ça raconte la fin), et premiers pas |
+| `js/chapitres.js`, `journal.js`, `histoire.js`, `guide.js` | Quêtes, notes, suite de l'histoire (attention, ça raconte la fin), et premiers pas |
 | `js/triche.js` | Menu de triche |
 | `js/son.js`, `musique.js` | Sons, et morceaux du baladeur composés par le code |
 | `modeles/` | Personnage, zombies, animaux, plantes, matières et voix, en fichiers compacts |
