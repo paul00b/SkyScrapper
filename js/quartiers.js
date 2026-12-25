@@ -10,6 +10,8 @@ export const METRO = [{ z: -186, s: 1 }, { z: 186, s: -1 }]; // deux bouches, ru
 export const TROUS = METRO.map(m => ({ x0: 92, x1: 96, z0: m.z - 10, z1: m.z + 10 }));
 const liss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // hauteur du sol : les rues s'enfoncent dans la zone inondée et à l'étang
+// de l'eau sous les pieds : la rue inondée, pas les îlots
+export const surEau = (x, z) => solY(x, z) < -1 && (x > 0 || Math.abs(((x % 60) + 60) % 60 - 30) < 7.4 || Math.abs(((z % 60) + 60) % 60 - 30) < 7.4);
 export function solY(x, z) {
   if (x > 91 && x < 97) for (const t of TROUS) if (x > t.x0 && x < t.x1 && z > t.z0 && z < t.z1) return -1e6;
   let y = 0; if (x < -14 && z < -14 && x > -470 && z > -470) { const m = Math.max(-x, -z), e = liss(148, 172, m) * liss(16, 36, -x) * liss(16, 36, -z) * (1 - liss(440, 466, m)); y = -1.42 * e; }
@@ -301,7 +303,7 @@ export function quartiers(K) {
   // des tuyaux qui traversent la zone industrielle
   for (const x of [90 + 60, 270]) for (let z = -430; z < -170; z += 20) { for (let k = 0; k < 3; k++) if (chance(.93)) B(x + 5 + k * .9, 7 + (k & 1) * .25, z + 10, .6, .6, 20, { t: T.METAL, c: [C.rouille, C.blanc, C.acier][k], gros: true, mousse: .35 }); B(x + 5.9, 6.4, z, 3.4, .35, .35, { t: T.METAL, c: C.rouille }); for (const s of [-1, 1]) B(x + 5.9 + s * 1.5, 3.1, z, .3, 6.4, .3, { t: T.METAL, c: C.rouille }); }
   // barques et épaves dans l'eau
-  for (let k = 0; k < 40; k++) { const a = -30 - 60 * Math.floor(entre(0, 7)), b = -entre(175, 430), v = chance(.5), x = v ? a : b, z = v ? b : a; if (solY(x, z) < -1.3) B(x + entre(-3, 3), EAU + .1, z + entre(-3, 3), 1.5, .5, 3.8, { ...M9, cl: 1, c: parmi([[.32, .10, .07], [.12, .22, .26], [.38, .36, .30]]), ry: entre(0, 3), rz: entre(-.12, .12), rx: entre(-.06, .06) }); }
+  for (let k = 0; k < 40; k++) { const a = -30 - 60 * Math.floor(entre(0, 7)), b = -entre(175, 430), v = chance(.5), x = v ? a : b, z = v ? b : a; if (solY(x, z) < -1.3) { const X = x + entre(-3, 3), Z = z + entre(-3, 3), o = { ...M9, cl: 1, c: parmi([[.32, .10, .07], [.12, .22, .26], [.38, .36, .30]]), ry: entre(0, 3), rz: entre(-.12, .12), rx: entre(-.06, .06), cache: true }; B(X, EAU + .1, Z, 1.2, .5, 3.6, o); const a = Math.abs(Math.sin(X * 12.9 + Z * 7.3)); (H.barques ??= []).push({ x: X, y: EAU - .02 - .22 * a, z: Z, ry: o.ry, rz: o.rz * (1 + 2.2 * a), rx: o.rx * (1 + 2.5 * a), c: o.c }); } }
 }
 
 /* ================================================================== le mobilier des rues */

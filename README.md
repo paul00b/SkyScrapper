@@ -18,6 +18,8 @@ python3 -m http.server 8000
 
 puis `http://localhost:8000`.
 
+Si ça rame, surtout près de l'eau, baisse la qualité dans les réglages.
+
 Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une manette. Le jeu n'est pas prévu pour téléphone.
 
 ## Commandes
@@ -28,7 +30,7 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | Maj | Courir, ou grimper à la corde |
 | Espace | Sauter, grimper devant un rebord, du lierre ou une échelle. En courant : passer par-dessus un muret ou une voiture |
 | C | S'accroupir, et se relever. En courant : glisser |
-| E | Fouiller, lire, dormir, réparer un pont, rallumer un feu, descendre en rappel au bord d'un toit |
+| E | Fouiller, lire, dormir, réparer un pont, rallumer un feu, monter dans une barque, descendre en rappel au bord d'un toit |
 | Clic gauche | Crochet ou grappin |
 | Clic droit | Frapper, tendre l'arc. X frappe aussi |
 | V | Passer à la première personne, et revenir |
@@ -52,6 +54,7 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/monde.js`, `quartiers.js`, `magasins.js`, `murs.js` | La ville, générée au chargement, et les collisions |
 | `js/toits.js` | Les campements sur les toits, les ponts et les câbles à réparer |
 | `js/usines.js` | La ligne électrique, la poulie, les tapis roulants et les machines du quartier des usines |
+| `js/canaux.js` | Le quartier inondé : le village sur pilotis, la péniche, les barques et la gaffe |
 | `js/dessous.js` | Les caves, les galeries et le métro |
 | `js/rendu.js`, `flore.js`, `ciel.js`, `pluie.js`, `feux.js`, `lueurs.js` | Image, plantes et matières, lumière, météo, feux, bougies, feuilles et lucioles |
 | `js/autos.js`, `verre.js`, `meubles.js`, `mobilier.js` | Voitures, vitres et bouteilles, meubles |

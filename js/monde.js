@@ -3,6 +3,7 @@ import { batirMurs } from './murs.js';
 import { batirMagasins } from './magasins.js';
 import { batirToits, MOTS_TOITS } from './toits.js';
 import { MOTS_USINES } from './usines.js';
+import { MOTS_CANAUX } from './canaux.js';
 import { batirDessous, MOTS_DESSOUS, CLAIR } from './dessous.js';
 import { M as MB } from './meubles.js';
 import * as THREE from 'three';
@@ -355,10 +356,10 @@ export function construire(graine = 7, occupes = []) {
     T1('corde1', -299, 13.95, 372, 5); T1('para1', -300, 18.3, 300, 9); { const [cx, , cz] = H.cloche; T1('para2', cx, 28.1, cz, 2.4); const U = ateliers.find(a => Math.hypot(a.x - 172, a.z + 377) < 6); trouvailles.push({ k: 'grappin3', x: U.x + U.dz * .15 - U.dx * .16, y: U.y - .08, z: U.z + U.dx * .15 - U.dz * .16, table: true }); }
     mot("« Le grappin des pompiers est un jouet. À l'usine, ils en avaient un vrai, monté sur un treuil. Il soulève un homme comme une plume. Il y a du monde là-bas. Du monde qui ne part plus. »", -170, .1, 98, 6); mot("« J'ai laissé mon vieux parachute tout en haut du parking. Il est plein de trous. Il ne plane pas, il ralentit. Ça suffit pour ne pas mourir. »", -322, .1, 352, 8); mot("« Le curé gardait un parachute dans le clocher. Un vrai, qui plane. Personne n'a jamais su pourquoi. Moi je crois qu'il attendait ce jour-là. »", 40, .1, 322, 9); }
   // là-haut : la lampe, le crochet et la radio sont dans les campements, et les gens ont laissé des mots
-  trouvailles.push({ k: 'jumelles', x: 0, y: 0, z: 0 }, { k: 'poulie', x: 0, y: 0, z: 0 }); for (const t of trouvailles) { const q = toits.objets[t.k]; if (q) { t.x = q[0]; t.y = q[1]; t.z = q[2]; if (q[3]) t.table = true; } } const ici = (n, q) => { n.x = q[0]; n.y = q[1] + .3; n.z = q[2]; };
+  trouvailles.push({ k: 'jumelles', x: 0, y: 0, z: 0 }, { k: 'poulie', x: 0, y: 0, z: 0 }, { k: 'gaffe', x: 0, y: 0, z: 0 }, { k: 'vpasseur', x: 0, y: 0, z: 0 }); for (const t of trouvailles) { const q = toits.objets[t.k]; if (q) { t.x = q[0]; t.y = q[1]; t.z = q[2]; if (q[3]) t.table = true; } } const ici = (n, q) => { n.x = q[0]; n.y = q[1] + .3; n.z = q[2]; };
   ici(notes[10], toits.mots[10]); notes[10].texte = "« Tu dormais, je n'ai pas osé te réveiller. L'escalier est tombé cette nuit, on passe par les ponts maintenant. Suis les bougies : quand il y en a une, c'est que j'ai laissé un mot. »"; ici(notes[11], toits.mots[11]); for (const [k, texte] of MOTS_TOITS) { const n = { texte }; ici(n, toits.mots[k]); notes.push(n); }
   for (const [k, c, texte] of MOTS_DESSOUS) { const q = k === 'C' ? [88.6, CLAIR.y, 56.4] : dessous.places[k][c]; notes.push({ texte, x: q[0], y: q[1] + .3, z: q[2] }); }
-  for (const [k, texte] of MOTS_USINES) { const n = { texte }; ici(n, toits.mots[k]); notes.push(n); }
+  for (const [k, texte] of [...MOTS_USINES, ...MOTS_CANAUX]) { const n = { texte }; ici(n, toits.mots[k]); notes.push(n); } ateliers.push(...(H.etablis || []));
   // ce qu'on vient chercher en bas
   { const met = (k, q, o = {}) => { const t = trouvailles.find(t => t.k === k); if (t) Object.assign(t, { x: q[0], y: q[1], z: q[2], ...o }); else trouvailles.push({ k, x: q[0], y: q[1], z: q[2], ...o }); }; met('bobine', dessous.places.P.x); met('batterie', [CLAIR.x, CLAIR.y, CLAIR.z]); for (const [k, id, c] of [['k7valse', 'R', 'x'], ['k7orage', 'S', 'x'], ['k7nuit', 'G', 'x'], ['vturbine', 'P', 'y']]) met(k, dessous.places[id][c]);
     // les autres cassettes, chacune près du mot qui en parle. Un tirage à part : le reste de la ville ne bouge pas

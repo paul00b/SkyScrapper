@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { M as MB, objet, al } from './meubles.js';
 import { batirUsines } from './usines.js';
+import { batirCanaux } from './canaux.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, HAUT = 27.5, BAS = 20.7, GRAND = 30.6;
 const BOIS = [.34, .23, .13], BOISF = [.22, .15, .085], CORDE = [.40, .32, .19];
@@ -27,10 +28,14 @@ export const PONTS = [
   { id: 'FgFa', a: [-160.35, BAS, 190], b: [-133.2, HAUT, 190], trou: [5, 11, 12] }, { id: 'FaFh', a: [-110.2, HAUT, 199.65], b: [-110.2, BAS, 226.8], trou: suite(2, 17) }, { id: 'FhFc', a: [-100.35, BAS, 250], b: [-73.2, HAUT, 250], trou: [8, 9, 10] }, { id: 'FcFd', a: [-50.2, HAUT, 259.65], b: [-50.2, BAS, 286.8], trou: suite(5, 9) }, { id: 'LaLn', a: [-230.2, HAUT, 79.65], b: [-230.2, BAS, 106.8], trou: [10, 11] },
   // les passerelles de l'industrie : des tôles à la place des planches
   { id: 'uPC', tole: 1, a: [212.7, 14.4, -212.7], b: [219.9, 14.4, -220.3], trou: [3, 4] }, { id: 'uPH', tole: 1, a: [207.4, 14.4, -207.2], b: [199.3, 11.7, -195.0], trou: [5, 6] }, { id: 'uAB', tole: 1, a: [185, 11.7, -194.3], b: [185, 10.6, -225.1], trou: [6, 7, 14, 15] },
-  { id: 'uSH', tole: 1, a: [256.6, 17.0, -300], b: [280.5, 11.5, -300], trou: suite(7, 10) }, { id: 'uHH', tole: 1, a: [319.6, 11.5, -290], b: [340.4, 11.7, -290], trou: suite(6, 8) }, { id: 'uHG', tole: 1, a: [305, 11.5, -314.2], b: [302, 10.32, -342.6], trou: suite(9, 11) } ];
+  { id: 'uSH', tole: 1, a: [256.6, 17.0, -300], b: [280.5, 11.5, -300], trou: suite(7, 10) }, { id: 'uHH', tole: 1, a: [319.6, 11.5, -290], b: [340.4, 11.7, -290], trou: suite(6, 8) }, { id: 'uHG', tole: 1, a: [305, 11.5, -314.2], b: [302, 10.32, -342.6], trou: suite(9, 11) },
+  // le village sur l'eau
+  { id: 'cAB', a: [-270, 3.2, -47.5], b: [-270, 3.2, -63.5], trou: [5, 6] }, { id: 'cBC', a: [-270, 3.2, -68.5], b: [-270, 3.2, -84.5], trou: [4, 8] }, { id: 'cCD', a: [-270, 3.2, -95.5], b: [-270, 3.2, -115.5], trou: [6, 7, 8] }, { id: 'cDE', a: [-270, 3.2, -120.5], b: [-270, 3.2, -144], trou: [3, 10, 11, 12] }, { id: 'cEF', a: [-276, 3.2, -150], b: [-299.8, 3.2, -150], trou: [6, 7, 8, 13] }, { id: 'cFP', a: [-305.2, 3.2, -150], b: [-321.5, 3.04, -150], trou: [5, 6, 7] } ];
 export const CABLES = [{ id: 'DP', a: [-346.8, HAUT, 308.6], b: [-321, 18.25, 304.4] }, { id: 'MP', a: [-305, HAUT, 259.65], b: [-305, 18.25, 284] },
   { id: 'IbR', a: [-189, GRAND, 425], b: [-173.65, BAS, 425] },
-  { id: 'uSP', a: [349.6, 30.46, -183.6], b: [320.4, 17, -181.2] }, { id: 'uPZ', a: [281.4, 17, -181.6], b: [259.4, 14.42, -221.2] }];
+  { id: 'uSP', a: [349.6, 30.46, -183.6], b: [320.4, 17, -181.2] }, { id: 'uPZ', a: [281.4, 17, -181.6], b: [259.4, 14.42, -221.2] },
+  // du quatrième pylône à l'autoroute, et de l'autoroute au village
+  { id: 'cPA', a: [-270, 30.5, 149.0], b: [-272, 13.44, 33.6] }, { id: 'cAA', a: [-272, 13.44, 25.7], b: [-271.4, 3.2, -41.6] }];
 const LARGE = 1.3;
 // la forme d'un pont : droit vu d'en haut, un peu creux au milieu
 function tracer(p) {
@@ -170,6 +175,7 @@ export function batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, 
   H.montees = []; for (const k in TOITS) { const [x, z, w, y] = TOITS[k]; if (k === 'P' || k === 'L' || y === GRAND) continue; const r = rep(x, z, w * Math.PI / 2, 0), mort = k === 'A'; r.S(mort ? 'ESCALIER MORT' : 'LES TOITS', 0, 2.74, 6.78, 0, mort ? 2.5 : 2.3, .46, { f: '#54432c', c: '#e6dcc0', main: 1, ...(mort ? {} : { fleche: 'haut' }) }); if (!mort) { const [a, b] = r.W(0, 7.6); H.montees.push([a, b, k]); } }
   for (const [nom, k] of [['Le jardin suspendu', 'S'], ['Les guetteurs', 'Da'], ['Le campement nord', 'V'], ["L'entrepôt des toits", 'Fd'], ["L'infirmerie des toits", 'R'], ['Le feu du nord-ouest', 'Y'], ['Le potager', 'B'], ['Le campement des antennes', 'D'], ['Les quatre tombes', 'I'], ['Le toit des vaincus', 'P'], ['Le dernier campement', 'H']]) { const [x, z, , y] = TOITS[k]; lieux.push({ nom, x, z, r: 9, y0: y - 1, y1: y + 9 }); }
   batirUsines({ B, T, C, G, rep, fo, H, lampes, lieux, cables, enseignes, echelles, voitures, boites, solides, arbres, mots, objets, COUL: [[.44, .23, .10], [.13, .21, .29], [.16, .26, .20], [.40, .34, .20], [.24, .24, .22], [.30, .34, .20], [.36, .14, .10]] });
+  batirCanaux({ B, T, C, G, rep, fo, H, lampes, lieux, cables, enseignes, echelles, boites, solides, arbres, mots, objets, fouilles, tentes, foyers, COUL: [[.44, .23, .10], [.13, .21, .29], [.16, .26, .20], [.40, .34, .20], [.24, .24, .22], [.30, .34, .20], [.36, .14, .10]] });
   return { nus, mots, objets, portes, toiles, fruits, tentes, foyers, ecrans, sacoche: (x, y, z, a) => G.sacoche(rep(x, z, a, y)) };
 }
 // ce que disent les mots laissés là-haut. L'ordre ne bouge pas : il suit la liste des notes
@@ -207,7 +213,7 @@ export class Toits {
       for (let i = 0; i < p.n; i++) { const a = p.q(i / p.n), b = p.q((i + 1) / p.n), d = b.clone().sub(a), L = d.length(), rx = -Math.atan2(d.y, Math.hypot(d.x, d.z)); for (const s of [-1, 1]) C.ajouter(boite((a.x + b.x) / 2 - p.uz * s * .74, (a.y + b.y) / 2 + .56, (a.z + b.z) / 2 + p.ux * s * .74, .07, 1.0, L + .02, { rx, ry: p.ry, fin: true })); } }
     this.cab = CABLES.map(c => { const A = V(...c.a), B = V(...c.b), d = B.clone().sub(A).setY(0).normalize(); A.addScaledVector(d, -.55); B.addScaledVector(d, .55); const l = [A, B].flatMap(P => { const p = boite(P.x, P.y + 1.25, P.z, .15, 2.5, .15, { c: BOISF }); C.ajouter({ ...p }); return [p, boite(P.x, P.y + 2.42, P.z, .22, .12, .22, { t: 4, c: [.30, .31, .30] }), boite(P.x - d.x * .5, P.y + .85, P.z - d.z * .5, .08, 1.9, .08, { c: BOISF, rx: .55 * (P === A ? 1 : -1), ry: Math.atan2(d.x, d.z) })]; }); Sc.lot(l, true); return { ...c, A, B, d, o: { x: A.x, y: A.y, z: A.z, x2: B.x, y2: B.y, z2: B.z }, m: null }; });
     this.portes = monde.toits.portes.map(p => { const { x, z, q, y } = p.r, th = q * Math.PI / 2, c = Math.cos(th), s = Math.sin(th), W = (u, v) => [x + c * u + s * v, z - s * u + c * v]; return { ...p, th, W, y, m: null, id2: null, dehors: W(0, p.zo + .1), dedans: W(0, p.zo - .3) }; });
-    this.foyers = monde.toits.foyers; this.coudre(monde.toits.toiles); if (monde.toits.fruits.length) Sc.lot(monde.toits.fruits, true, new THREE.IcosahedronGeometry(.5, 2));
+    this.foyers = monde.toits.foyers; this.lampes = monde.lampes; this.uLan = { value: new THREE.Vector4(0, 0, 0, 0) }; this.tentes = monde.toits.tentes; this.coudre(monde.toits.toiles); this.lanterne(scene); if (monde.toits.fruits.length) Sc.lot(monde.toits.fruits, true, new THREE.IcosahedronGeometry(.5, 2));
   }
   // toutes les toiles des toits dans un seul maillage : tentes, bâches, draps. Elles bougent au vent
   coudre(l) {
@@ -216,10 +222,34 @@ export class Toits {
       const [A, B, D, E2] = t.k.map(p => V(...p)), o = P.length / 3; n.crossVectors(a.copy(B).add(D).sub(A).sub(E2), b.copy(D).add(E2).sub(A).sub(B)).normalize();
       for (let j = 0; j <= t.v; j++) for (let i = 0; i <= t.u; i++) { const u = i / t.u, v = j / t.v, m = 16 * u * (1 - u) * v * (1 - v), f = (Math.sin(u * 11 + t.g + v * 2.3) * .6 + Math.sin(u * 23 + t.g * 1.7 - v * 3) * .3 + Math.sin(v * 9 + t.g * 2.1) * .3) * t.pli * (t.vent === 1 ? .25 + v : 1); q.copy(A).lerp(B, u).lerp(b.copy(E2).lerp(D, u), v).addScaledVector(n, f); q.y -= t.sag * m; P.push(q.x, q.y, q.z); N.push(0, 1, 0); const s = 1.12 + .26 * alea(i * 3.1 + j * 7.7 + t.g) * (j ? 1 : .6); K.push(t.c[0] * s, t.c[1] * s, t.c[2] * s); U.push(u * A.distanceTo(B) * .6 + t.g, v * A.distanceTo(E2) * .6); W.push(t.vent * (t.vent === 1 ? v * v : m)); }
       for (let j = 0; j < t.v; j++) for (let i = 0; i < t.u; i++) { const p = o + j * (t.u + 1) + i, r = p + t.u + 1; I.push(p, r, p + 1, p + 1, r, r + 1); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aVent', new THREE.Float32BufferAttribute(W, 1)); g.setIndex(I); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aVent', new THREE.Float32BufferAttribute(W, 1)); { const A = new Float32Array(P.length / 3), F = this.lampes.filter(l => l[3]); for (let i = 0; i < A.length; i++) { let e = 0; for (const l of F) { const d = (l[0] - P[i * 3]) ** 2 + (l[1] - P[i * 3 + 1]) ** 2 + (l[2] - P[i * 3 + 2]) ** 2; if (d < 64) e += (l[4] || 1) * (1 - d / 64) * 1.7 / (d + 1.1); } A[i] = Math.min(1.4, e); } g.setAttribute('aLum', new THREE.BufferAttribute(A, 1)); } g.setIndex(I); g.computeVertexNormals();
     let map = null; if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { const r = 8 + alea(i) * 46, X = alea(i + 9.1) * 256, Y = alea(i + 5.3) * 256; for (const [dx, dy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { const h = x.createRadialGradient(X + dx, Y + dy, 0, X + dx, Y + dy, r); h.addColorStop(0, i % 3 ? 'rgba(96,82,58,.20)' : 'rgba(255,252,240,.18)'); h.addColorStop(1, 'rgba(90,80,60,0)'); x.fillStyle = h; x.fillRect(0, 0, 256, 256); } } x.globalAlpha = .035; for (let i = 0; i < 256; i += 2) { x.fillStyle = i % 4 ? '#000' : '#fff'; x.fillRect(i, 0, 1, 256); x.fillRect(0, i, 256, 1); } map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; }
-    const m = this.mT = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: .96, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), uT = this.Sc.uT || { value: 0 }, onde = s => { s.uniforms.uT = uT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aVent; uniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float k=dot(position.xz,vec2(.9,.7)), r=.55+.45*sin(uT*.37+k*.11); transformed+=normal*aVent*r*(.10*sin(uT*1.9+k*1.7)+.045*sin(uT*4.3+k*3.1+position.y*2.)); }'); };
+    const m = this.mT = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: .96, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), uT = this.Sc.uT || { value: 0 }, onde = s => { s.uniforms.uT = uT; s.uniforms.uLan = this.uLan; s.fragmentShader = s.fragmentShader.replace('#include <lights_pars_begin>', '#include <lights_pars_begin>').replace('void main() {', `uniform float uT; uniform vec4 uLan; varying vec4 vTo,vTo2; varying float vLum;
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+float jourT(vec4 c){ return getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,1.,directionalLightShadows[0].shadowBias,2.,c); }
+#else
+float jourT(vec4 c){ return .8; }
+#endif
+void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-cameraPosition),tt=pow(max(diffuseColor.rgb,vec3(.004)),vec3(.70))*vec3(1.10,.98,.80); float trame=.80+.20*sin(vMapUv.x*46.)*sin(vMapUv.y*46.);
+#if NUM_DIR_LIGHTS > 0
+ { float dos=max(-dot(normal,directionalLights[0].direction),0.); if(dos>.01){ float o=max(jourT(vTo),.50*jourT(vTo2)); outgoingLight+=tt*trame*directionalLights[0].color*.3183*dos*o*(.42+.95*pow(max(dot(vv,SUN),0.),4.)); } }
+#endif
+#if NUM_POINT_LIGHTS > 0
+ for(int i=0;i<NUM_POINT_LIGHTS;i++){ vec3 q=pointLights[i].position-geometryPosition; float d=length(q); outgoingLight+=tt*trame*pointLights[i].color*getDistanceAttenuation(d,pointLights[i].distance,pointLights[i].decay)*.3183*max(-dot(normal,q/max(d,.01)),0.)*.75; }
+#endif
+ { float va=.86+.10*sin(uT*7.3+vBrW.x)*sin(uT*3.1)+.04*sin(uT*17.); outgoingLight+=tt*trame*vec3(1.,.50,.17)*vLum*uMe.z*va*.55; if(uLan.w>0.){ vec3 q=uLan.xyz-vBrW; float d2=dot(q,q); outgoingLight+=tt*trame*vec3(1.,.52,.18)*uLan.w*va*(1./(d2+.16))*smoothstep(3.2,1.6,sqrt(d2)); } } }
+#include <opaque_fragment>`); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aVent; uniform float uT; varying vec4 vTo,vTo2; varying float vLum; attribute float aLum; uniform vec3 uSol;').replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>\nvLum=aLum; vTo=vTo2=vec4(0.);\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0\n{ vec3 w=(modelMatrix*vec4(transformed,1.)).xyz; vTo=directionalShadowMatrix[0]*vec4(w+uSol*.32,1.); vTo2=directionalShadowMatrix[0]*vec4(w+uSol*2.7,1.); }\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float k=dot(position.xz,vec2(.9,.7)), r=.55+.45*sin(uT*.37+k*.11); transformed+=normal*aVent*r*(.10*sin(uT*1.9+k*1.7)+.045*sin(uT*4.3+k*3.1+position.y*2.)); }'); };
     m.onBeforeCompile = onde; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; g.computeBoundingSphere(); this.scene.add(o); this.Sc.envs?.push(m); if (this.scene.environment) m.envMap = this.scene.environment;
+  }
+  // la lanterne de la tente la plus proche de son feu : elle s'allume à la nuit, et la toile s'éclaire de l'intérieur
+  lanterne(scene) {
+    const g = this.gL = new THREE.Group(), fer = new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: .55, metalness: .6 }), v = this.vL = new THREE.MeshBasicMaterial({ color: new THREE.Color(.05, .04, .03) }), c = (r, R, h, y, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, R, h, 14), m); o.position.y = y; g.add(o); };
+    c(.050, .058, .035, -.115, fer); c(.036, .044, .11, -.045, v); c(.022, .052, .035, .028, fer); for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.CylinderGeometry(.0035, .0035, .13, 5), fer); o.position.set(.050 * Math.cos(i * 1.571 + .4), -.045, .050 * Math.sin(i * 1.571 + .4)); g.add(o); } const a = new THREE.Mesh(new THREE.TorusGeometry(.045, .004, 5, 14, Math.PI), fer); a.position.y = .045; g.add(a); g.visible = false; scene.add(g); this.iL = [0, 0, 0, 1, .55]; this.tL = 0;
+  }
+  // feu : la position de son feu, ou rien
+  eclairer(dt, feu, nuit) {
+    if ((this.tL -= dt) < 0) { this.tL = 1; let b = null, d = 14; if (feu) for (const t of this.tentes) { const e = Math.hypot(t[3] - feu.x, t[4] - feu.z); if (Math.abs(t[1] - feu.y) < 3 && e < d) { d = e; b = t; } } this.chezT = b; const g = this.gL, i = this.lampes.indexOf(this.iL); g.visible = !!b; if (b) { g.position.set(b[3], b[1] + 1.10, b[4]); this.iL[0] = b[3]; this.iL[1] = b[1] + 1.10; this.iL[2] = b[4]; if (i < 0 && nuit > .35) this.lampes.push(this.iL); } if (i >= 0 && (!b || nuit <= .35)) this.lampes.splice(i, 1); }
+    const k = this.chezT ? Math.min(1, Math.max(0, (nuit - .35) * 4)) : 0; this.uLan.value.set(this.iL[0], this.iL[1] - .05, this.iL[2], k * .16); this.vL.color.setRGB(.05 + 6 * k, .04 + 3 * k, .03 + .95 * k);
   }
   brancher(partie) { this.partie = partie; partie.ponts ??= {}; partie.cables ??= []; partie.portes ??= []; for (const p of this.l) this.tablier(p); for (const c of this.cab) this.cable(c); for (const p of this.portes) this.porte(p); this.Sc.ombres(); }
   entier(p, i) { return !p.trou.includes(i) || !!this.partie.ponts[p.id]?.includes(i); }
