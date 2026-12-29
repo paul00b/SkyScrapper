@@ -285,10 +285,10 @@ void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-
     for (const p of this.portes) if (Math.abs(p.r.x - J.x) < 16 && Math.abs(p.r.z - J.z) < 16 && !this.partie.portes.includes(p.id)) for (const [x, z] of [p.dehors, p.dedans]) l.push({ t: 'porte', o: p, x, y: p.y + 1.1, z, r: 1.9 });
     return l;
   }
-  verbe(c) { const n = c.t === 'pont' ? this.reste(c.o) : 0; return c.t === 'pont' ? `poser une ${c.o.tole ? 'tôle' : 'planche'}${n > 1 ? ', encore ' + n : ''}` : c.t === 'cable' ? 'retendre le câble avec une corde' : c.t === 'foyer' ? 'rallumer le feu avec 2 bois' : 'dégager la porte'; }
+  verbe(c) { const n = c.t === 'pont' ? this.reste(c.o) : 0; return c.t === 'pont' ? `réparer : ${n} ${c.o.tole ? 'ferraille' : 'bois'}` : c.t === 'cable' ? 'réparer : 1 corde' : c.t === 'foyer' ? 'allumer : 2 bois' : 'dégager'; }
   // renvoie ce qu'il faut dire, ou rien
-  poser(c, besace) { const mat = c.o.tole ? 'ferraille' : 'bois'; if (!besace.combien(mat)) return { m: c.o.tole ? 'Il me manque de la ferraille.' : 'Il me manque du bois.' }; besace.enlever(mat); (this.partie.ponts[c.o.id] ??= []).push(c.i); this.tablier(c.o); this.Sc.ombres(); this.son.evt('cloue'); const n = this.reste(c.o); return { ok: true, fini: !n, m: n ? '' : c.o.tole ? 'Voilà. Ça tient.' : 'Voilà. Ça tient.' }; }
-  retendre(c, besace) { if (!besace.combien('corde')) return { m: 'Il me manque une corde.' }; besace.enlever('corde'); this.partie.cables.push(c.o.id); this.cable(c.o); this.Sc.ombres(); this.son.evt('accroche'); return { ok: true, m: 'Le câble est tendu.' }; }
+  poser(c, besace) { const mat = c.o.tole ? 'ferraille' : 'bois'; if (!besace.combien(mat)) return { m: c.o.tole ? 'Il faut de la ferraille' : 'Il faut du bois' }; besace.enlever(mat); (this.partie.ponts[c.o.id] ??= []).push(c.i); this.tablier(c.o); this.Sc.ombres(); this.son.evt('cloue'); const n = this.reste(c.o); return { ok: true, fini: !n, m: n ? '' : 'Pont réparé' }; }
+  retendre(c, besace) { if (!besace.combien('corde')) return { m: 'Il faut 1 corde' }; besace.enlever('corde'); this.partie.cables.push(c.o.id); this.cable(c.o); this.Sc.ombres(); this.son.evt('accroche'); return { ok: true, m: 'Câble réparé' }; }
   ouvrir(p) { this.partie.portes.push(p.id); this.porte(p); this.planches(); this.Sc.ombres(); this.son.evt('casse'); }
   tout() { for (const p of this.l) this.partie.ponts[p.id] = [...p.trou]; this.partie.cables = CABLES.map(c => c.id); this.partie.portes = this.portes.map(p => p.id); this.brancher(this.partie); }
   maj(dt, J, vent = 0) { // ça grince et ça balance quand on est dessus

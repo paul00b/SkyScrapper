@@ -168,7 +168,7 @@ export class Dessous {
     const l = []; for (const t of this.t) { const [x, y, z] = t.h, [a, b, c] = t.b; if (Math.abs(x - J.x) < 4 && Math.abs(z - J.z) < 4) { if (J.y > -1.5) l.push({ t: 'trappe', o: t, bas: 0, x, y: y + .5, z, r: 2.1 }); else l.push({ t: 'trappe', o: t, bas: 1, x: a, y: b + 1.1, z: c, r: 1.7 }); } }
     if (!this.partie.metro) for (const b of this.bouches) if (b.s < 0 && Math.abs(b.x - J.x) < 3 && Math.abs(b.z - J.z) < 11 && J.y < -.6 && J.y > -4) l.push({ t: 'grille', o: b, x: J.x, y: J.y + 1.3, z: J.z + .2, r: 2 }); return l;
   }
-  verbe(c) { return c.t === 'grille' ? 'pousser les tôles' : c.bas ? 'remonter' : this.partie.trappes.includes(c.o.id) ? 'descendre dans la cave' : 'forcer la trappe'; }
+  verbe(c) { return c.t === 'grille' ? 'pousser' : c.bas ? 'remonter' : this.partie.trappes.includes(c.o.id) ? 'descendre' : 'forcer'; }
   ouvrir(t) { if (!this.partie.trappes.includes(t.id)) this.partie.trappes.push(t.id); this.trappe(t); this.Sc.ombres(); this.son.evt('casse'); }
   ouvrirBouche() { this.partie.metro = 1; for (const b of this.bouches) this.bouche(b); this.Sc.ombres(); this.son.evt('casse'); }
   tout() { this.partie.trappes = this.t.map(t => t.id); this.partie.metro = 1; this.brancher(this.partie); }

@@ -9,11 +9,11 @@ export const PIECES_R = { bobine: 'la bobine', batterie: 'la batterie', tube: "l
 const NOM = { gaffe: 'la gaffe', poulie: 'la poulie', jumelles: 'les jumelles', lampe: 'la lampe', corde1: 'le crochet et sa corde', grappin: 'le petit grappin', grappin3: 'le grappin', para1: 'le vieux parachute', para2: 'le parachute', vol: 'la wingsuit', radio: 'la radio', katana: 'le katana', arc: "l'arc", baladeur: 'le baladeur', ...PIECES_R, chalumeau: 'le chalumeau' };
 export const K7 = k => k[0] === 'k' && k[1] === '7' || !!PAROLES[k];
 const DIT = {
-  gaffe: "Le croc est tordu et le manche a fendu. Réparée à un établi, elle pousse une barque trois fois plus vite",
-  poulie: "La roue est grippée. Réparée à un établi, elle glisse sur la ligne électrique, d'un pylône à l'autre",
-  chalumeau: "Le chalumeau de Thierry. Il est lourd, et la bouteille est encore à moitié pleine", jumelles: "Tout est flou, et la molette tourne plus. A : regarder. Ça se répare à un établi",
-  lampe: 'Elle marche encore. F : allumer', corde1: 'Un crochet, une corde. Garde le clic pour le faire tourner, relâche pour lancer', grappin: 'Un petit lance-grappin. Il tire mou, mais il tire. Garde le clic gauche', grappin3: 'Un vrai grappin. Celui-là me soulève du sol', para1: "Une vieille toile pleine de trous. En l'air, Espace : ouvrir", para2: "Un vrai parachute. Il plane, et il se dirige. En l'air, Espace : ouvrir", vol: "La toile est fatiguée. En l'air, Espace : ouvrir",
-  katana: 'Lourd, bien équilibré, pas aiguisé. Clic droit : frapper', arc: 'Garde le clic droit pour tendre, relâche pour tirer',
+  gaffe: 'Gaffe : à réparer à un établi',
+  poulie: 'Poulie : à réparer à un établi',
+  chalumeau: "Le chalumeau de Thierry. Encore à moitié plein.", jumelles: 'Jumelles : à réparer à un établi',
+  lampe: 'Lampe', corde1: 'Crochet. Clic gauche : garder, puis relâcher', grappin: 'Petit grappin. Garder le clic gauche', grappin3: 'Grappin. Garder le clic gauche', para1: "Vieux parachute. Espace, en l'air", para2: "Parachute. Espace, en l'air", vol: "Wingsuit. Espace, en l'air",
+  katana: 'Katana. Clic droit', arc: 'Arc. Clic droit : garder, puis relâcher',
   radio: 'Une radio. Ça grésille, mais ça marche.', bobine: "La bobine. Y a TOUR écrit dessus au feutre. Ah ouais, c'est lourd.", batterie: "La batterie. TOUR, au feutre aussi. Elle est encore chargée.", tube: "La lampe d'émetteur. C'est du verre, je la mets dans mes chaussettes." };
 const NUITS = ['« … essai. Un, deux. Un, deux. C\'est branché, là ? »', "Une femme, dans la radio. Elle lit une liste. Ça s'est coupé.", '« … non mais laisse, y a personne… laisse allumé quand même… »', "« … répondez d'abord, canal 12. Je répète. Non, je répète pas, j'en ai marre… »", "Quelqu'un mange des chips dans le micro. C'est pas possible autrement."];
 // quand on a déjà vu qu'il y avait quelqu'un dehors
@@ -62,10 +62,10 @@ export class Relais {
     const p = this.partie, L = this.monde.lampes; this.points.length = 0; for (const t of this.l) { const v = this.la(t); t.g.visible = v; const i = L.indexOf(t.lum); if (v && t.fl && i < 0) L.push(t.lum); if ((!v || !t.fl) && i >= 0) L.splice(i, 1); if (v) this.points.push({ t: 'trouve', o: t, x: t.x, y: t.y + (t.table ? .1 : .4), z: t.z, r: 2.1 }); }
     this.points.push({ t: 'relais', o: this.e, x: this.e.x, y: this.e.y + 1, z: this.e.z, r: 2.2 }); ['bobine', 'batterie', 'tube'].forEach((k, i) => { const v = p.posees.includes(k); this.dans[k].visible = v; this.led[i].material.color.setRGB(...(p.contact ? [.4, 5, 1.2] : v ? [5, 2.6, .3] : [.5, .03, .02])); }); this.etr.repond = !!p.contact;
   }
-  verbe(c) { if (c.t === 'trouve') return 'prendre ' + (NOM[c.o.k] || 'la cassette'); const p = this.partie, a = this.enMain(); return p.coupe !== undefined ? 'écouter' : p.contact ? 'couper les sirènes' : p.posees.length === 3 ? 'répondre, canal 12' : a.length ? 'poser ' + PIECES_R[a[0]] : "regarder l'émetteur"; }
+  verbe(c) { if (c.t === 'trouve') return 'prendre ' + (NOM[c.o.k] || 'la cassette'); const p = this.partie, a = this.enMain(); return p.coupe !== undefined ? 'écouter' : p.contact ? 'couper les sirènes' : p.posees.length === 3 ? 'répondre, canal 12' : a.length ? 'poser ' + PIECES_R[a[0]] : 'examiner'; }
   enMain() { const p = this.partie; return Object.keys(PIECES_R).filter(k => p.pris.includes(k) && !p.posees.includes(k)); }
   prendre(t) {
-    const p = this.partie; if (t.mur && this.donner(t.k)) { this.son.evt('rate'); this.annonce('Mon sac est plein.', 2.5); return; } p.pris.push(t.k); if (K7(t.k) || t.k === 'baladeur') { this.refaire(); this.son.evt('prend'); this.son.evt('clic'); return this.cassette(t.k); } if (NIVEAUX[t.k]) this.gagner(t.k); else if (p.manque) p.manque = p.manque.filter(k => k !== t.k); this.refaire(); this.son.evt('prend'); this.annonce(DIT[t.k], 6); if (t.k === 'radio') { this.son.evt('radio'); this.file.push([15.5, '« … répondez d\'abord… canal 12… n\'ouvrez rien tout seuls… »', 5.5]); } else if (t.mur) this.son.evt('decouverte'); else if (PIECES_R[t.k]) { this.son.evt('decouverte'); if (!p.relu) this.file.push([7, 'TOUR. La tour rouge, sûrement.', 4]); }
+    const p = this.partie; if (t.mur && this.donner(t.k)) { this.son.evt('rate'); this.annonce('Inventaire plein', 2.5); return; } p.pris.push(t.k); if (K7(t.k) || t.k === 'baladeur') { this.refaire(); this.son.evt('prend'); this.son.evt('clic'); return this.cassette(t.k); } if (NIVEAUX[t.k]) this.gagner(t.k); else if (p.manque) p.manque = p.manque.filter(k => k !== t.k); this.refaire(); this.son.evt('prend'); this.annonce(DIT[t.k], 6); if (t.k === 'radio') { this.son.evt('radio'); this.file.push([15.5, '« … répondez d\'abord… canal 12… n\'ouvrez rien tout seuls… »', 5.5]); } else if (t.mur) this.son.evt('decouverte'); else if (PIECES_R[t.k]) { this.son.evt('decouverte'); if (!p.relu) this.file.push([7, 'TOUR. La tour rouge, sûrement.', 4]); }
   }
   // devant l'émetteur ; rend un court message
   toucher() {

@@ -144,13 +144,13 @@ export class Usines {
     if (!this.partie.vanne && Math.abs(p.x - VANNE[0]) < 3 && Math.abs(p.z - VANNE[2]) < 3) l.push({ t: 'vanne', x: VANNE[0], y: VANNE[1] + 1.0, z: VANNE[2], r: 1.9 });
     if (Math.abs(p.x - SIFFLET[0]) < 3 && Math.abs(p.z - SIFFLET[2]) < 3 && Math.abs(p.y - SIFFLET[1]) < 1.5) l.push({ t: 'sifflet', x: SIFFLET[0] - .5, y: SIFFLET[1] + 1.5, z: SIFFLET[2], r: 2.0 }); return l;
   }
-  verbe(c, b) { return c.t === 'vanne' ? 'fermer la vanne' : c.t === 'sifflet' ? (this.c < PHASE.ecoute ? 'attends un peu' : 'tirer le sifflet') : c.t === 'ligne' ? `retendre la ligne : ${Math.min(c.o.n, b.combien('corde'))} corde${c.o.n > 1 ? 's' : ''} sur ${c.o.n}` : b.a('poulie') ? 'accrocher la poulie' : 'regarder le fil'; }
+  verbe(c, b) { return c.t === 'vanne' ? 'fermer' : c.t === 'sifflet' ? (this.c < PHASE.ecoute ? 'attendre' : 'siffler') : c.t === 'ligne' ? `réparer : ${Math.min(c.o.n, b.combien('corde'))}/${c.o.n} corde` : b.a('poulie') ? 'glisser' : 'examiner'; }
   // renvoie { m : ce qu'on dit, part : [arrêt, sens] si on s'élance, ok : si quelque chose a changé }
   agir(c, b) {
-    if (c.t === 'vanne') { this.partie.vanne = 1; this.refaire(); this.son.evt('grince', 1); return { ok: true, m: 'La vapeur retombe. Le chemin est libre.' }; }
-    if (c.t === 'sifflet') { if (this.c < PHASE.ecoute) return { m: 'Faut attendre que la pression remonte.' }; this.c = 0; this.sif = false; return { ok: true, m: '' }; }
-    if (c.t === 'ligne') { const n = c.o.n; if (b.combien('corde') < n) return { m: n > 1 ? 'Il me faut deux cordes.' : 'Il me faut une corde.' }; b.enlever('corde', n); this.partie.ligne.push(c.o.id); this.refaire(); this.son.evt('accroche'); return { ok: true, m: 'La ligne est tendue.' }; }
-    if (!b.a('poulie')) return { m: "Le fil part d'un pylône à l'autre. Avec une poulie, je glisserais dessus." }; if (b.p.usure !== false && !b.marche('poulie')) return { m: 'La poulie est grippée. Ça se répare à un établi.' }; return { ok: true, part: [c.i, c.s] };
+    if (c.t === 'vanne') { this.partie.vanne = 1; this.refaire(); this.son.evt('grince', 1); return { ok: true, m: 'Vapeur coupée' }; }
+    if (c.t === 'sifflet') { if (this.c < PHASE.ecoute) return { m: 'Pas assez de pression' }; this.c = 0; this.sif = false; return { ok: true, m: '' }; }
+    if (c.t === 'ligne') { const n = c.o.n; if (b.combien('corde') < n) return { m: n > 1 ? 'Il faut 2 cordes' : 'Il faut 1 corde' }; b.enlever('corde', n); this.partie.ligne.push(c.o.id); this.refaire(); this.son.evt('accroche'); return { ok: true, m: 'Ligne réparée' }; }
+    if (!b.a('poulie')) return { m: 'Il faut une poulie' }; if (b.p.usure !== false && !b.marche('poulie')) return { m: 'Poulie à réparer' }; return { ok: true, part: [c.i, c.s] };
   }
   tout() { this.partie.ligne = COUPES.map(c => c.id); this.partie.vanne = 1; this.refaire(); }
   maj(dt, J, actif, jour = 1) {

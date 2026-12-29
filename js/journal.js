@@ -36,13 +36,13 @@ export class Journal {
     let v = null; if (k === 'feu') v = pres((m.toits?.foyers || []).map(f => ({ x: f.x, y: f.y, z: f.z }))); else if (k === 'lit') v = pres(B.filter(p => p.k === 'couchage')); else if (k === 'tente') v = pres((m.toits?.tentes || []).filter(t => B.some(p => p.k === 'feu' && Math.abs(t[1] - p.y) < 1.5 && Math.hypot(t[0] - p.x, t[2] - p.z) < 7.5)).map(t => ({ x: t[0], y: t[1], z: t[2] }))); return v && { x: v.x, y: v.y, z: v.z, n: a };
   }
   // ce qui ne marche plus
-  alertes() { const b = this.besace, p = this.partie; return b && p.usure !== false ? Object.keys(NOMQ).filter(o => b.a(o) && p.equip?.[o] && b.etat(o) <= .1).map(o => 'Réparer ' + NOMQ[o][b.niv(o)]) : []; }
+  alertes() { const b = this.besace, p = this.partie; return b && p.usure !== false ? Object.keys(NOMQ).filter(o => b.a(o) && p.equip?.[o] && b.etat(o) <= .1).map(o => 'À réparer : ' + NOMQ[o][b.niv(o)]) : []; }
   maj(dt, montre) {
     const E = $('suivi'); E.hidden = !montre; if (!montre || (this.t -= dt) > 0) return; this.t = .3;
     const e = this.etat(), L = e.h ? e.h.e.filter(s => !s.fait) : [], q = this.suivi(L), cle = q?.id; if (this.attend?.()) return; if (this.av) { if (e.i > this.av.i) { this.son.evt('decouverte'); this.annoncer(e.h ? e.h.n : 'Dehors', e.L[e.i - 1]?.fin, e.h?.but, e.i); } else if (cle !== this.av.cle) { E.classList.remove('neuf'); void E.offsetWidth; E.classList.add('neuf'); this.son.evt('objectif'); } } this.av = { i: e.i, cle };
-    const f = t => (t || '').replace(/ ([:;?!»])/g, '\u00a0$1'); $('schap').textContent = e.h ? e.h.n : ''; $('stitre').textContent = f(q?.t); $('spq').textContent = f(q?.pq); this.q = q; // la raison se lit au début, puis elle s'efface. J la fait revenir
+    const f = t => (t || '').replace(/ ([:;?!»])/g, '\u00a0$1'); $('stitre').textContent = f(q?.t); $('spq').textContent = f(q?.pq); this.q = q; // la raison se lit au début, puis elle s'efface. J la fait revenir
     if (cle !== this.cleP) { this.cleP = cle; this.tP = 22; } this.tP = Math.max(0, (this.tP ?? 22) - .3); $('spq').classList.toggle('loin', !(this.tP > 0));
     // le compte des notes ne se montre qu'au moment où il change
-    const n = this.partie.mots.length; if (this.nb !== undefined && n !== this.nb) this.tN = 9; this.nb = n; this.tN = Math.max(0, (this.tN || 0) - .3); $('snb').hidden = !(this.tN > 0); $('snb').textContent = `Notes : ${n} sur ${this.m.notes.length}`;
+    const n = this.partie.mots.length; if (this.nb !== undefined && n !== this.nb) this.tN = 9; this.nb = n; this.tN = Math.max(0, (this.tN || 0) - .3); $('snb').hidden = !(this.tN > 0); $('snb').textContent = `Notes ${n}/${this.m.notes.length}`;
   }
 }

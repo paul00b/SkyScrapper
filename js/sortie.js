@@ -105,7 +105,7 @@ export class Sortie {
     if (this.haut && Math.hypot(this.haut[0] - q.x, this.haut[2] - q.z) < 6 && Math.abs(this.haut[1] - q.y) < 3) l.push({ t: 'chaise', o: this, x: this.haut[0], y: this.haut[1] + .6, z: this.haut[2], r: 1.9 });
     if (this.bus?.visible && Math.hypot(-488 - q.x, 334.5 - q.z) < 6) l.push({ t: 'bus', o: this, x: -488.2, y: 1.5, z: 334.55, r: 2.6 }); return l;
   }
-  verbe(c, h) { const p = this.p; return c.t === 's7' ? !p.pris?.includes('chalumeau') ? 'regarder la soudure' : p.coupe === undefined && p.s7c > 0 ? 'couper un autre point' : `couper la soudure, ${(p.s7c || 0) + 1} sur 4` : c.t === 's7soir' ? h > 6 && h < 19.2 ? 'attendre 19 h 24' : 'attendre' : c.t === 'sono' ? 'débrancher la sono' : c.t === 'corinne' ? 'la hisser là-haut' : c.t === 'chaise' ? h > 6 && h < 19 ? "m'asseoir, et attendre le soir" : "m'asseoir" : 'monter dans le car'; }
+  verbe(c, h) { const p = this.p; return c.t === 's7' ? !p.pris?.includes('chalumeau') ? 'examiner' : `couper ${(p.s7c || 0) + 1}/4` : c.t === 's7soir' ? 'attendre' : c.t === 'sono' ? 'débrancher' : c.t === 'corinne' ? 'hisser' : c.t === 'chaise' ? "s'asseoir" : 'monter'; }
 
   /* ---------------- le temps qui passe */
   // A : ce que le jeu prête (J, ciel, inf, annonce, dire, sauver, actif, cam, secouer, fin)

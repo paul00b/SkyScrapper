@@ -38,8 +38,8 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | V | Passer à la première personne, et revenir |
 | A | Jumelles, une fois trouvées. Molette : grossir. E : poser un repère |
 | 1 à 6 | Objets de la barre. Une bouteille se lance là où tu regardes |
-| Tab / J | Sac / carnet (le but, les chapitres et les notes) |
-| Souris | Dans un meuble ou un coffre : clique pour prendre ou laisser, ou glisse un objet sur un autre pour les échanger |
+| Tab / J | Inventaire / journal (missions et notes) |
+| Souris | Dans un meuble ou un coffre : clic pour prendre ou poser, glisser pour échanger |
 | B | Construire |
 | F | Lampe |
 | T | Baladeur |

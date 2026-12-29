@@ -151,12 +151,12 @@ export class Canaux {
     if (!this.partie.lantB && Math.abs(p.x - LANTERNE[0]) < 3 && Math.abs(p.z - LANTERNE[2]) < 3 && p.y > 2) l.push({ t: 'lanterne', x: LANTERNE[0], y: LANTERNE[1], z: LANTERNE[2], r: 2.1 }); return l;
   }
   pleine(i) { return (this.partie.nasses?.[i] ?? -9) <= (this.partie.jour || 0) - 2; }
-  verbe(c, b) { return c.t === 'nasse' ? (this.pleine(c.i) ? 'relever la nasse' : 'la nasse est vide, attends deux jours') : c.t === 'lanterne' ? 'décrocher la lanterne' : c.b.ok ? 'monter dans la barque' : `boucher la coque : ${Math.min(2, b.combien('bois'))} bois sur 2, ${Math.min(1, b.combien('tissu'))} tissu sur 1`; }
+  verbe(c, b) { return c.t === 'nasse' ? (this.pleine(c.i) ? 'relever' : 'vide') : c.t === 'lanterne' ? 'prendre' : c.b.ok ? 'embarquer' : `réparer : ${Math.min(2, b.combien('bois'))}/2 bois, ${Math.min(1, b.combien('tissu'))}/1 tissu`; }
   // renvoie { m, ok, monte : la barque où l'on monte }
   agir(c, b, nuit) {
-    if (c.t === 'lanterne') { this.partie.lantB = 1; this.placerLanterne(); this.son.evt('prend'); return { ok: true, m: "Elle ira à l'avant de ma barque." }; }
-    if (c.t === 'nasse') { if (!this.pleine(c.i)) return { m: 'Rien, pour l\'instant.' }; const [x, z] = NASSES[c.i]; this.onde(x, z, 1.4); this.son.evt('plouf'); this.partie.nasses[c.i] = this.partie.jour || 0; if (Math.random() < (nuit > .5 ? .5 : .10) && this.inf.noyer?.(x, z)) { this.son.evt('casse'); return { ok: true, tire: 1, m: 'Oh. Ça tire, en dessous. Je lâche.' }; } const n = 1 + Math.floor(Math.random() * 3), r = b.ajouter('poisson', n); if (r === n) this.partie.nasses[c.i] = -9; return { ok: true, m: r === n ? 'Mon sac est plein.' : `${n - r} poisson${n - r > 1 ? 's' : ''}` }; }
-    if (!c.b.ok) { if (b.combien('bois') < 2) return { m: 'Il me manque du bois.' }; if (!b.combien('tissu')) return { m: 'Il me manque un tissu, pour bourrer la fente.' }; b.enlever('bois', 2); b.enlever('tissu'); c.b.ok = 1; this.poserTout(); this.garder(); this.son.evt('cloue'); return { ok: true, m: "Voilà. Elle prend plus l'eau." }; }
+    if (c.t === 'lanterne') { this.partie.lantB = 1; this.placerLanterne(); this.son.evt('prend'); return { ok: true, m: 'Lanterne posée sur la barque' }; }
+    if (c.t === 'nasse') { if (!this.pleine(c.i)) return { m: 'Vide' }; const [x, z] = NASSES[c.i]; this.onde(x, z, 1.4); this.son.evt('plouf'); this.partie.nasses[c.i] = this.partie.jour || 0; if (Math.random() < (nuit > .5 ? .5 : .10) && this.inf.noyer?.(x, z)) { this.son.evt('casse'); return { ok: true, tire: 1, m: 'Oh. Ça tire, en dessous. Je lâche.' }; } const n = 1 + Math.floor(Math.random() * 3), r = b.ajouter('poisson', n); if (r === n) this.partie.nasses[c.i] = -9; return { ok: true, m: r === n ? 'Inventaire plein' : `+${n - r} Poisson cru` }; }
+    if (!c.b.ok) { if (b.combien('bois') < 2) return { m: 'Il faut 2 bois' }; if (!b.combien('tissu')) return { m: 'Il faut 1 tissu' }; b.enlever('bois', 2); b.enlever('tissu'); c.b.ok = 1; this.poserTout(); this.garder(); this.son.evt('cloue'); return { ok: true, m: 'Barque réparée' }; }
     return { ok: true, monte: c.b };
   }
   monter(b) { this.on = b; this.solide(b, false); b.v = 0; b.cy = 0; this.prises = 0; this.onde(b.x, b.z, 1); this.son.evt('plouf'); }
