@@ -77,13 +77,13 @@ export const PASSAGE = { z: -210.5, x0: 98.1, x1: 109.9, y0: -8.1 }; // l'escali
 
 // les mots du dessous. [cave, case, texte] ; C : le tunnel, juste avant la clairière
 export const MOTS_DESSOUS = [
-  ['R', 'n', "« On descendait chercher du vin. On s'est mis à rester. Dix minutes, puis une heure. En bas, c'était comme si quelqu'un allait dire ton nom. »"],
-  ['H', 'n', "« Tiroirs 4, 7, 9 et 12 : vides au matin. Un tiroir, ça ne s'ouvre pas de l'intérieur. Je l'ai quand même écrit dans le registre. »"],
-  ['S', 'n', "« On a muré l'escalier de la réserve. Pas pour les empêcher de monter. Pour nous empêcher de descendre. »"],
-  ['G', 'n', "« J'ai trouvé le treizième étage. Il est ici. Il fallait compter vers le bas. »"],
-  ['P', 'n', "« Musique obligatoire dans la galerie. Pas la radio, pas siffler : une cassette, dans les oreilles. Lucas a enlevé son casque pour mieux m'entendre. Il m'a souri. Il est parti par là. »"],
-  ['P', 'p', "« Cent quarante pas jusqu'à la station. Compte-les tout haut. Si tu te trompes, fais demi-tour. Si une autre voix compte avec toi, cours. »"],
-  ['C', '', "« Ils ne dorment pas. Ils écoutent. Marche lentement, garde ta musique, ne touche personne. La batterie est au milieu. Personne n'est jamais allé au milieu. »"] ];
+  ['R', 'n', ""],
+  ['H', 'n', ""],
+  ['S', 'n', ""],
+  ['G', 'n', ""],
+  ['P', 'n', ""],
+  ['P', 'p', ""],
+  ['C', '', ""] ];
 
 export function batirDessous({ B, T, C, hasard, cables, zones, fouilles, lampes, lieux, notes, enseignes, H }) {
   const R = hasard(6161), entre = (a, b) => a + (b - a) * R(), D = H.dessous = { trappes: [], gens: [], places: {}, clair: CLAIR, eaux: [] };

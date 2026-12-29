@@ -180,21 +180,21 @@ export function batirToits({ B, T, C, hasard, boites, solides, zones, fouilles, 
 }
 // ce que disent les mots laissés là-haut. L'ordre ne bouge pas : il suit la liste des notes
 export const MOTS_TOITS = [
-  ['B', "« Les tomates ont pris. On a de l'eau, des graines, du vent. Il ne manque que la viande et les clous. Pour ça, il faut descendre. On tire au sort. »"],
-  ['D', "« En bas, il y a tout. À manger, des outils, des médicaments. En bas, il y a surtout eux. Règle un : on descend le matin. Règle deux : jamais plus d'une heure. »"],
-  ['C', "« J'ai cloué les portes des escaliers, toutes. Rien ne monte. Si tu en ouvres une, c'est toi qui décides de ce qui peut passer. »"],
-  ['I', "« Marc, Inès, le petit monsieur du quatrième, et une place pour moi. Ne prends pas les ponts quand il pleut. »"],
-  ['L', "« L'hélicoptère est passé deux fois. La première, on a fait des signes. La deuxième, on s'est cachés. »"],
-  ['P', "« Quelqu'un a laissé la porte ouverte. Une seule fois. »"],
-  ['H', "« D'ici on voit tout le quartier. Le soir, je comptais les feux sur les toits. Il y en avait onze. Hier, il restait le mien. »"],
-  ['S', "« On a monté la terre seau par seau. Quarante jours. La première salade, on l'a coupée en neuf. »"],
-  ['U', "« J'ai fini le pont tout seul. Personne n'a voulu traverser avec moi. Si tu lis ça, c'est qu'il tient. »"],
-  ['R', "« Ici on soigne d'abord, on demande après. Lave tes mains dans le bidon bleu, pas dans le rouge. »"],
-  ['V', "« On était quatorze. Ceux qui voulaient partir au nord sont partis au nord. On garde leur place à table. »"],
-  ['Xj', "« Regarde en bas avant de descendre. Compte jusqu'à cent. S'il n'y a toujours rien, recompte. »"],
-  ['Da', "« Un tour de garde, c'est deux bougies. Les jumelles restent au bout du toit, près de la chaise, même cassées. Si tu t'endors, la troisième est pour toi. »"],
-  ['Fd', "« J'ai tout mis ici. Prends ce qu'il te faut, et laisse une chose à toi. »"],
-  ['Y', "« Le feu d'en face s'est éteint mardi. J'allume quand même le mien, au cas où ils regardent. »"] ];
+  ['B', ""],
+  ['D', ""],
+  ['C', ""],
+  ['I', ""],
+  ['L', ""],
+  ['P', ""],
+  ['H', ""],
+  ['S', ""],
+  ['U', ""],
+  ['R', ""],
+  ['V', ""],
+  ['Xj', ""],
+  ['Da', ""],
+  ['Fd', ""],
+  ['Y', ""] ];
 
 /* ================================================================== ce qui bouge : tabliers, câbles, portes, échelles */
 const E = new THREE.Euler(), M = new THREE.Matrix4();
@@ -287,7 +287,7 @@ void main() {`).replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vBrW-
   }
   verbe(c) { const n = c.t === 'pont' ? this.reste(c.o) : 0; return c.t === 'pont' ? `poser une ${c.o.tole ? 'tôle' : 'planche'}${n > 1 ? ', encore ' + n : ''}` : c.t === 'cable' ? 'retendre le câble avec une corde' : c.t === 'foyer' ? 'rallumer le feu avec 2 bois' : 'dégager la porte'; }
   // renvoie ce qu'il faut dire, ou rien
-  poser(c, besace) { const mat = c.o.tole ? 'ferraille' : 'bois'; if (!besace.combien(mat)) return { m: c.o.tole ? 'Il me manque de la ferraille.' : 'Il me manque du bois.' }; besace.enlever(mat); (this.partie.ponts[c.o.id] ??= []).push(c.i); this.tablier(c.o); this.Sc.ombres(); this.son.evt('cloue'); const n = this.reste(c.o); return { ok: true, fini: !n, m: n ? '' : c.o.tole ? 'La passerelle tient.' : 'Le pont tient.' }; }
+  poser(c, besace) { const mat = c.o.tole ? 'ferraille' : 'bois'; if (!besace.combien(mat)) return { m: c.o.tole ? 'Il me manque de la ferraille.' : 'Il me manque du bois.' }; besace.enlever(mat); (this.partie.ponts[c.o.id] ??= []).push(c.i); this.tablier(c.o); this.Sc.ombres(); this.son.evt('cloue'); const n = this.reste(c.o); return { ok: true, fini: !n, m: n ? '' : c.o.tole ? 'Voilà. Ça tient.' : 'Voilà. Ça tient.' }; }
   retendre(c, besace) { if (!besace.combien('corde')) return { m: 'Il me manque une corde.' }; besace.enlever('corde'); this.partie.cables.push(c.o.id); this.cable(c.o); this.Sc.ombres(); this.son.evt('accroche'); return { ok: true, m: 'Le câble est tendu.' }; }
   ouvrir(p) { this.partie.portes.push(p.id); this.porte(p); this.planches(); this.Sc.ombres(); this.son.evt('casse'); }
   tout() { for (const p of this.l) this.partie.ponts[p.id] = [...p.trou]; this.partie.cables = CABLES.map(c => c.id); this.partie.portes = this.portes.map(p => p.id); this.brancher(this.partie); }

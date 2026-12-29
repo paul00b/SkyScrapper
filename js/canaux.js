@@ -97,13 +97,13 @@ export function batirCanaux({ B, T, C, G, rep, fo, H, lampes, lieux, cables, ens
 }
 // ce que disent les mots, dans l'ordre des notes
 export const MOTS_CANAUX = [
-  ['cA', "« Règles du village. On ne trempe pas les pieds. On ne laisse rien pendre dans l'eau. La nuit, on remonte les échelles. »"],
-  ['cC', "« On a bâti sur l'eau parce qu'ils ne savent pas nager. C'est vrai. Ils marchent au fond. »"],
-  ['cE', "« Un poisson : trois clous. Une planche : deux poissons. Un passage en barque, aller simple : gratuit. Le passeur n'a jamais dit pourquoi. »"],
-  ['cP', "« La gaffe du passeur est sur le pont. Le croc est tordu, le manche a fendu. Sans elle, on rame avec les mains. Et eux, les mains, ils aiment ça. »"],
-  ['cH', "« J'ai une lanterne à l'avant. Ils regardent la lumière, pas la barque. Prends-la. Je ne passe plus personne. »"],
-  ['cJ', "« La terre sur des bidons, les bidons sur l'eau. Les salades poussent bien. La nuit, quelque chose les arrose par en dessous. »"],
-  ['cB', "« Dix barques. Aucune corde, et aucune ne dérive. Elles regardent toutes la tour. »"] ];
+  ['cA', ""],
+  ['cC', ""],
+  ['cE', ""],
+  ['cP', ""],
+  ['cH', ""],
+  ['cJ', ""],
+  ['cB', ""] ];
 
 /* ================================================================== ce qui bouge */
 // une coque de barque : bois peint dehors, bois nu dedans, deux bancs, un plancher
@@ -155,8 +155,8 @@ export class Canaux {
   // renvoie { m, ok, monte : la barque où l'on monte }
   agir(c, b, nuit) {
     if (c.t === 'lanterne') { this.partie.lantB = 1; this.placerLanterne(); this.son.evt('prend'); return { ok: true, m: "Elle ira à l'avant de ma barque." }; }
-    if (c.t === 'nasse') { if (!this.pleine(c.i)) return { m: 'Rien pour le moment.' }; const [x, z] = NASSES[c.i]; this.onde(x, z, 1.4); this.son.evt('plouf'); this.partie.nasses[c.i] = this.partie.jour || 0; if (Math.random() < (nuit > .5 ? .5 : .10) && this.inf.noyer?.(x, z)) { this.son.evt('casse'); return { ok: true, tire: 1, m: 'Ça tire. Je lâche la corde.' }; } const n = 1 + Math.floor(Math.random() * 3), r = b.ajouter('poisson', n); return { ok: true, m: r === n ? 'Mon sac est plein.' : `${n - r} poisson${n - r > 1 ? 's' : ''}` }; }
-    if (!c.b.ok) { if (b.combien('bois') < 2) return { m: 'Il me manque du bois.' }; if (!b.combien('tissu')) return { m: 'Il me faut un tissu, à bourrer dans la fente.' }; b.enlever('bois', 2); b.enlever('tissu'); c.b.ok = 1; this.poserTout(); this.garder(); this.son.evt('cloue'); return { ok: true, m: "Elle ne prend plus l'eau." }; }
+    if (c.t === 'nasse') { if (!this.pleine(c.i)) return { m: 'Rien, pour l\'instant.' }; const [x, z] = NASSES[c.i]; this.onde(x, z, 1.4); this.son.evt('plouf'); this.partie.nasses[c.i] = this.partie.jour || 0; if (Math.random() < (nuit > .5 ? .5 : .10) && this.inf.noyer?.(x, z)) { this.son.evt('casse'); return { ok: true, tire: 1, m: 'Oh. Ça tire, en dessous. Je lâche.' }; } const n = 1 + Math.floor(Math.random() * 3), r = b.ajouter('poisson', n); if (r === n) this.partie.nasses[c.i] = -9; return { ok: true, m: r === n ? 'Mon sac est plein.' : `${n - r} poisson${n - r > 1 ? 's' : ''}` }; }
+    if (!c.b.ok) { if (b.combien('bois') < 2) return { m: 'Il me manque du bois.' }; if (!b.combien('tissu')) return { m: 'Il me manque un tissu, pour bourrer la fente.' }; b.enlever('bois', 2); b.enlever('tissu'); c.b.ok = 1; this.poserTout(); this.garder(); this.son.evt('cloue'); return { ok: true, m: "Voilà. Elle prend plus l'eau." }; }
     return { ok: true, monte: c.b };
   }
   monter(b) { this.on = b; this.solide(b, false); b.v = 0; b.cy = 0; this.prises = 0; this.onde(b.x, b.z, 1); this.son.evt('plouf'); }

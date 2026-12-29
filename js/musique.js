@@ -52,7 +52,7 @@ export class Baladeur {
   basculer() { const e = this.e; if (!e) return false; if (this.on) { this.couper(); this.son.evt('clic'); return true; } if (e.pile <= 0 && !this.vide()) { this.son.evt('rate'); this.dire('Il lui faut une pile.', 2.6); return true; } this.on = true; this.son.evt('clic'); this.lancer(); return true; }
   changer(id) { const on = this.on; this.couper(); this.e.k7 = id; this.son.evt('clic'); if (on || this.e.pile > 0) { this.on = true; this.lancer(); } }
   maj(dt, actif, usure = 1) {
-    const e = this.e; if (!e || !this.on) return; if (actif) { const av = e.pile; e.pile = Math.max(0, e.pile - dt / 210 * usure); if (av > .15 && e.pile <= .15) this.dire('La musique ralentit.', 3); if (e.pile <= 0) { this.couper(); this.son.evt('casse'); this.dire(this.vide(true) ? 'La pile est morte. T : en mettre une autre.' : 'La pile est morte.', 3.4); return; } }
+    const e = this.e; if (!e || !this.on) return; if (actif) { const av = e.pile; e.pile = Math.max(0, e.pile - dt / 210 * usure); if (av > .15 && e.pile <= .15) this.dire('La musique ralentit. La pile va lâcher.', 3); if (e.pile <= 0) { this.couper(); this.son.evt('casse'); this.dire(this.vide(true) ? 'La pile est morte. T : en mettre une autre.' : 'La pile est morte.', 3.4); return; } }
     if (this.s && this.son.x) { this.ph += dt; const f = Math.min(1, e.pile / .15), r = (.52 + .48 * f) * (1 + .0035 * Math.sin(this.ph * 4.1) + (1 - f) * .05 * Math.sin(this.ph * 2.3)), T = this.son.x.currentTime; this.s.playbackRate.setTargetAtTime(r, T, .08); this.g.gain.setTargetAtTime(actif ? .62 : .18, T, .15); }
   }
 }

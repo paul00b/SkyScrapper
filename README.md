@@ -2,7 +2,7 @@
 
 Un jeu de survie en 3D dans le navigateur. Tu te réveilles seul dans une grande ville abandonnée, reprise par la végétation. Tu grimpes, tu fouilles, tu construis un abri, tu répares ce que tu trouves, et tu évites ce qui marche la nuit.
 
-Le but : réparer l'émetteur de la tour rouge, dont la lampe clignote au loin, pour qu'on t'entende dehors. L'objectif en haut à droite dit quoi faire, pourquoi, et vers où.
+Le but : sortir de la ville. Il y a un mur tout autour, et personne pour dire pourquoi. La mission en haut à droite dit quoi faire et pourquoi, et les mots posés à côté des bougies racontent le reste.
 
 En haut, on est à peu près tranquille. Dans la rue, les zombies courent plus vite que toi : le jour, avance accroupi, avec ta corde tout près. La nuit, n'y va pas.
 
@@ -39,6 +39,7 @@ Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une
 | A | Jumelles, une fois trouvées. Molette : grossir. E : poser un repère |
 | 1 à 6 | Objets de la barre. Une bouteille se lance là où tu regardes |
 | Tab / J | Sac / carnet (le but, les chapitres et les notes) |
+| Souris | Dans un meuble ou un coffre : clique pour prendre ou laisser, ou glisse un objet sur un autre pour les échanger |
 | B | Construire |
 | F | Lampe |
 | T | Baladeur |
@@ -66,7 +67,8 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/joueur.js`, `perso.js`, `crochet.js`, `voiles.js`, `armes.js` | Déplacements, corps, crochet et rappel, parachutes, armes |
 | `js/infectes.js`, `traque.js`, `animaux.js`, `etrange.js` | Zombies, poursuites et meute de nuit, animaux et chasse, présences |
 | `js/objets.js`, `usage.js`, `sac.js`, `barre.js`, `base.js`, `relais.js`, `lancer.js`, `jumelles.js` | Objets, menus, construction, choses à trouver, bouteilles à lancer, jumelles |
-| `js/chapitres.js`, `journal.js`, `histoire.js`, `guide.js` | Quêtes, notes, suite de l'histoire (attention, ça raconte la fin), et premiers pas |
+| `js/chapitres.js`, `mots.js`, `histoire.js`, `sortie.js` | Missions, notes, cassettes et suite de l'histoire (attention, ça raconte tout) |
+| `js/journal.js`, `guide.js`, `perdu.js` | Suivi des missions, premiers pas, et coup de pouce quand on tourne en rond |
 | `js/triche.js` | Menu de triche |
 | `js/son.js`, `musique.js` | Sons, et morceaux du baladeur composés par le code |
 | `modeles/` | Personnage, zombies, animaux, plantes, matières et voix, en fichiers compacts |

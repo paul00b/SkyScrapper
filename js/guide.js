@@ -15,7 +15,7 @@ export class Guide {
       ['soin', (p.pv ?? 100) < 65 && b.combien('pansement') > 0, [['H', 'me soigner']], !!this.soigne],
       ['musique', !!p.baladeur && J.p.y < -2.5, [['T', 'mettre la musique']], !!this.musique || !!p.baladeur?.vu],
       ['sac', p.sac.length >= 2 && (p.repas || q !== 'manger') && q !== 'pont', [['Tab', 'ouvrir le sac']], !!this.sacVu],
-      ['carnet', !!h && A.journal.etat().i >= 1 && p.sac.length > 0, [['J', "mon carnet : ce que je dois faire, et pourquoi"]], !!this.carnetVu] ];
+      ['carnet', !!h && A.journal.etat().i >= 1 && p.sac.length > 0, [['J', "mon carnet : ce que je fais, et ce que je comprends pas"]], !!this.carnetVu] ];
   }
   maj(dt, montre, gene, e) {
     const { api: A, m } = this, p = A.partie(), J = A.J, E = A.e; p.lec ??= []; if (p.lec[0] === '*') { E.hidden = true; return; }
