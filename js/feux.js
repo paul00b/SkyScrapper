@@ -31,7 +31,7 @@ export class Feux {
   suivre(p) { const a = this.mesh?.geometry.attributes.aO; if (!a) return; for (let i = 0; i < a.count; i++) a.setXYZ(i, p.x, p.y, p.z); a.needsUpdate = true; }
   // l : [x, y, z, colonne ?, taille ?]
   poser(l) {
-    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!l.length) return; const O = [], K = []; l.forEach(([x, y, z, loin = 1, ta = 1], f) => { for (const [s, n] of SORTES) if (s !== 3 || loin) for (let i = 0; i < n; i++) { O.push(x, y, z, f); K.push(s, (i + .37) / n, ta); } });
+    this.l = l;    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!l.length) return; const O = [], K = []; l.forEach(([x, y, z, loin = 1, ta = 1], f) => { for (const [s, n] of SORTES) if (s !== 3 || loin) for (let i = 0; i < n; i++) { O.push(x, y, z, f); K.push(s, (i + .37) / n, ta); } });
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); g.setAttribute('aO', new THREE.InstancedBufferAttribute(new Float32Array(O), 4)); g.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(K), 3)); g.instanceCount = O.length / 4; const m = this.mesh = new THREE.Mesh(g, this.m); m.frustumCulled = false; m.renderOrder = 5; this.scene.add(m);
   }
 }

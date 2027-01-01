@@ -71,7 +71,7 @@ export class Panneaux {
   poser(c) { const q = this.mode === 'fouille' && !OBJ[c[0]].seul ? this.l.find(a => a[0] === c[0]) : null; if (q) q[1] += c[1]; else this.l.push(c); if (this.b.p.arme === c[0] && !this.b.combien(c[0])) { this.b.p.arme = null; this.api.arme(); } }
   echange(i, j) {
     const b = this.b, S = b.p.sac, L = this.l, a = L[i], c = S[j]; this.ech = null; if (!a || !c) return; if (a[0] === c[0] && !a[0].startsWith('livre:')) { if (!b.prendre(L, i)) this.demande(i); return; }
-    S.splice(j, 1); const n = S.length; b.prendre(L, i); if (S.length > n) S.splice(j, 0, S.pop()); this.poser(c); this.api.son('prend');
+    S.splice(j, 1); const n = S.length; b.prendre(L, i); if (S.length > n) S.splice(j, 0, S.pop()); this.poser(c); this.api.son('prend', a[0]);
   }
   nomme([id, n]) { return (id.startsWith('livre:') ? LIVRES[id.slice(6)].n : OBJ[id].n) + (n > 1 ? ` ×${n}` : ''); }
   // tenir un objet au bout de la souris
@@ -172,7 +172,7 @@ export class Panneaux {
     this.api.garde(); this.dessiner(); if (this.vaSac) { this.vaSac = false; this.p.querySelector('[data-a=laisser]')?.focus({ preventScroll: true }); }
   }
   assembler() { const b = this.b, l = [...this.pose], r = b.assembler(l); this.dire(r.ok ? `+${r.n || 1} ${donne(r.f)[0]}` : r.m, r.ok || 0); this.api.son(r.ok ? 'repare' : 'rate'); if (r.ok) { b.retenir(l); if (r.f[0] === '+') this.api.monte?.(); } if (r.ok || r.m.includes('plein')) this.pose = []; }
-  toutPrendre() { const l = this.x.l; let plein = false; for (let i = l.length - 1; i >= 0; i--) if (!this.b.prendre(l, i)) plein = true; this.api.son('prend'); this.api.garde(); if (plein) { this.demande(); this.dessiner(); if (this.ech !== null) this.p.querySelector('[data-a=laisser]')?.focus({ preventScroll: true }); } else this.fermer(); }
+  toutPrendre() { const l = this.x.l, premier = l[0]?.[0]; let plein = false; for (let i = l.length - 1; i >= 0; i--) if (!this.b.prendre(l, i)) plein = true; this.api.son('prend', premier); this.api.garde(); if (plein) { this.demande(); this.dessiner(); if (this.ech !== null) this.p.querySelector('[data-a=laisser]')?.focus({ preventScroll: true }); } else this.fermer(); }
   // clavier et manette : passer d'un bouton à l'autre
   bouger(dx, dy) { const l = [...this.p.querySelectorAll('button:not(:disabled)')], a = document.activeElement, r0 = l.includes(a) ? a.getBoundingClientRect() : null; if (!r0) { l[0]?.focus(); return; } const c = r => [r.left + r.width / 2, r.top + r.height / 2], [x, y] = c(r0); let best = null, bs = 1e9; for (const e of l) { if (e === a) continue; const [X, Y] = c(e.getBoundingClientRect()), u = (X - x) * dx + (Y - y) * dy, v = Math.abs((X - x) * dy) + Math.abs((Y - y) * dx); if (u < 6) continue; const s = u + v * 2.2; if (s < bs) { bs = s; best = e; } } best?.focus(); }
 }

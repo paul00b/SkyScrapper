@@ -25,6 +25,8 @@ export class Perso {
   }
   // longueur d'un cycle de deux pas, à cette vitesse
   static foulee(v, bas) { if (bas) return lerp(1.42, 2.1, cl((v - .7) / 1.6, 0, 1)); const u = cl((v - 1.3) / 4.5, 0, 1), s = cl((v - 5.8) / 3.4, 0, 1); return lerp(lerp(1.4, 5.35, u), 6.1, s) * Perso.ampleur(v); }
+  // à quel moment du cycle le pied se pose, en demi-tours : mesuré sur les animations, allure par allure
+  static pose(v, bas, droit) { if (bas) return droit ? .024 : -.097; const k = droit ? 2 : 1, L = [[1, .114, .114], [2, .101, .093], [3, .046, .032], [4, .020, .002], [5, .007, -.007], [6, .006, -.002], [7, .020, .029], [8.5, .075, .140], [9.5, .130, .191], [11, .109, .158]]; if (v <= 1) return .114; for (let i = 1; i < L.length; i++) if (v < L[i][0]) return lerp(L[i - 1][k], L[i][k], (v - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[9][k]; }
   static ampleur(v) { return v < 1.3 ? 1 : lerp(1, .78, cl((v - 1.3) / 2.6, 0, 1)) + .14 * cl((v - 5) / 4, 0, 1); }
   lire(k, ph, out, h) { const c = this.cl[k], f = c.u ? cl(ph, 0, 1) * (c.n - 1) : ((ph % 1) + 1) % 1 * c.n, a = Math.floor(f) % c.n, b = c.u ? Math.min(a + 1, c.n - 1) : (a + 1) % c.n, t = f - Math.floor(f), N = this.N, q = c.q; for (let i = 0; i < N; i++) { const A = (a * N + i) * 4, B = (b * N + i) * 4, s = q[A] * q[B] + q[A + 1] * q[B + 1] + q[A + 2] * q[B + 2] + q[A + 3] * q[B + 3] < 0 ? -1 : 1; out[i].set(lerp(q[A], s * q[B], t), lerp(q[A + 1], s * q[B + 1], t), lerp(q[A + 2], s * q[B + 2], t), lerp(q[A + 3], s * q[B + 3], t)).normalize(); } h.set(lerp(c.h[a * 3], c.h[b * 3], t), lerp(c.h[a * 3 + 1], c.h[b * 3 + 1], t), lerp(c.h[a * 3 + 2], c.h[b * 3 + 2], t)); }
   mele(a, ha, b, hb, t) { if (t <= .001) return; for (let i = 0; i < this.N; i++) a[i].slerp(b[i], t); ha.lerp(hb, t); }

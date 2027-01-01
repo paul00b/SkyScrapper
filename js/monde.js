@@ -73,7 +73,7 @@ export class Collisions {
       }
       if (tx < tz) { t = tx; tx += tdx; gx += sx; } else { t = tz; tz += tdz; gz += sz; }
     }
-    return trouve ? { t: best, nx, ny, nz, sol: trouve === 'sol' } : null;
+    return trouve ? { t: best, nx, ny, nz, sol: trouve === 'sol', b: trouve === 'sol' ? null : trouve } : null;
   }
   proches(x0, x1, y0, y1, z0, z1) {
     const st = ++this.n, c = this.cell, r = [];

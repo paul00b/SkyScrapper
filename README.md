@@ -22,7 +22,7 @@ puis `http://localhost:8000`.
 
 Si ça rame, appuie sur F3 : le compteur donne les images par seconde, puis dit si c'est le processeur ou la carte graphique qui traîne. En qualité « Auto », le jeu s'adapte tout seul.
 
-Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une manette. Le jeu n'est pas prévu pour téléphone.
+Il faut un ordinateur avec une carte graphique, un clavier et une souris, ou une manette. Le jeu n'est pas prévu pour téléphone. Un casque aide : on entend d'où ça vient.
 
 ## Commandes
 
@@ -70,8 +70,9 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/chapitres.js`, `mots.js`, `histoire.js`, `sortie.js` | Missions, notes, cassettes et suite de l'histoire (attention, ça raconte tout) |
 | `js/journal.js`, `guide.js`, `perdu.js` | Suivi des missions, premiers pas, et coup de pouce quand on tourne en rond |
 | `js/triche.js` | Menu de triche |
-| `js/son.js`, `musique.js` | Sons, et morceaux du baladeur composés par le code |
-| `modeles/` | Personnage, zombies, animaux, plantes, matières et voix, en fichiers compacts |
+| `js/bruitage.js`, `matiere.js`, `niveaux.js` | Bruitages en couches, matière touchée (sol, mur, objet), force de chaque son |
+| `js/son.js`, `musique.js` | Sons fabriqués par le code, et morceaux du baladeur |
+| `modeles/` | Personnage, zombies, animaux, plantes, matières, voix, bruitages et ambiances, en fichiers compacts |
 
 ## Crédits
 
@@ -80,4 +81,6 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 - Arbres, plantes, rochers, bois mort, meubles, caisses, bidons et matières (béton, brique, bitume, enduit, bois, rouille, feuilles mortes) : [Poly Haven](https://polyhaven.com), CC0, allégés pour le jeu.
 - Cerf, biche, renard et chiens : Quaternius, CC0. Le chat est un renard remodelé.
 - Voix des zombies : « Zombies Sound Pack » d'artisticdude et bruits d'impact, CC0, via C-Dogs SDL.
+- Bruitages, CC0 : « Impact Sounds » et « RPG Audio » de [Kenney](https://kenney.nl) ; pas dans le gravier d'Ali_6868 ; worthahep88, lolamadeus, Sheyvan, mypantsfelldown et Yuval, via [Minetest Game](https://github.com/luanti-org/minetest_game) ; j1987, MentalSanityOff, daboy291 et borq1, via [C-Dogs SDL](https://github.com/cxong/cdogs-sdl).
+- Ambiances, CC0, sur [Freesound](https://freesound.org) : vent, oiseaux et grillons de felix.blume, vent dans les arbres de dbspin, pluie de Simon Spiers et RutgerMuller, feu de forfie, tonnerre de Sheyvan, clapotis de Yuval.
 - Le reste (ville, objets, autres sons) est fabriqué par le code.

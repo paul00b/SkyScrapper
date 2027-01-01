@@ -31,11 +31,11 @@ export class Portes {
     const s = e >= 0 ? 1 : -1, veut = d.a + e - s * w, max = 8 * dt, a = Math.max(INV, Math.min(OUV, d.a + Math.max(-max, Math.min(max, veut - d.a)))), da = a - d.a; d.v = Math.max(-3.2, Math.min(3.2, da / Math.max(dt, .004))); d.a = a; this.vif.add(d); return (veut - a) * r;
   }
   maj(dt, J, inf, actif) {
-    if (!this.l.length) return; this.plein = 0; this.ranger(J.p); if (dt <= 0) return; this.tS -= dt;
+    if (!this.l.length) return; this.plein = 0; this.ranger(J.p); if (dt <= 0) return; this.tS -= dt; this.T = (this.T || 0) + dt;
     if (actif && J.etat !== 'vol') this.pres(J.p.x, J.p.y, J.p.z, d => { const v0 = Math.abs(d.v), av = d.a, reste = this.pousser(d, J.p.x, J.p.z, dt); if (d.a !== av) { const k = Math.exp(-dt * 3.2); J.v.x *= k; J.v.z *= k; if (v0 < .35 && this.tS <= 0) { const vite = Math.hypot(J.v.x, J.v.z) > 4.6; this.tS = .9; this.son.evt(vite ? 'porteV' : 'grince', J.accroupi ? .05 : vite ? .9 : .35); this.bruit(J.accroupi ? 1 : vite ? 11 : 4); } }
       if (Math.abs(reste) > .002) { const ry = d.th - d.a, q = Math.max(-.12, Math.min(.12, -reste)); J.p.x += Math.sin(ry) * q; J.p.z += Math.cos(ry) * q; } });
-    if (inf) for (const a of inf) if (a.actif && a.pv > 0 && Math.abs(a.x - J.p.x) < 40 && Math.abs(a.z - J.p.z) < 40) this.pres(a.x, a.y, a.z, d => { this.pousser(d, a.x, a.z, dt); });
-    if (!this.vif.size) return; let lo = 1e9, hi = -1; for (const d of this.vif) { d.a += d.v * dt; d.v *= Math.exp(-dt * 3.4); if (d.a > OUV || d.a < INV) { d.a = Math.max(INV, Math.min(OUV, d.a)); d.v *= -.25; } this.placer(d); if (d.i >= 0) { lo = Math.min(lo, d.i); hi = Math.max(hi, d.i); } if (Math.abs(d.v) < .02) { d.v = 0; this.vif.delete(d); } }
+    if (inf) for (const a of inf) if (a.actif && a.pv > 0 && Math.abs(a.x - J.p.x) < 40 && Math.abs(a.z - J.p.z) < 40) this.pres(a.x, a.y, a.z, d => { const v0 = Math.abs(d.v), av = d.a; this.pousser(d, a.x, a.z, dt); if (d.a !== av && v0 < .35 && (d.tS || 0) < this.T) { d.tS = this.T + 2.5; this.son.lieu('gond', { x: d.x, y: d.y + 1.2, z: d.z }); } });
+    if (!this.vif.size) return; let lo = 1e9, hi = -1; for (const d of this.vif) { d.a += d.v * dt; d.v *= Math.exp(-dt * 3.4); if (d.a > OUV || d.a < INV) { if (Math.abs(d.v) > .7) { const b = Math.min(1, Math.abs(d.v) / 3); if (Math.hypot(d.x - J.p.x, d.y - J.p.y, d.z - J.p.z) < 3) this.son.evt('butee', b); } d.a = Math.max(INV, Math.min(OUV, d.a)); d.v *= -.25; } this.placer(d); if (d.i >= 0) { lo = Math.min(lo, d.i); hi = Math.max(hi, d.i); } if (Math.abs(d.v) < .02) { d.v = 0; this.vif.delete(d); } }
     if (hi < 0 || this.plein) return; const im = this.m.instanceMatrix; im.addUpdateRange?.(lo * 48, (hi - lo + 1) * 48); im.needsUpdate = true;
   }
 }
