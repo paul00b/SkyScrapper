@@ -71,7 +71,8 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 | `js/journal.js`, `guide.js`, `perdu.js` | Suivi des missions, premiers pas, et coup de pouce quand on tourne en rond |
 | `js/triche.js` | Menu de triche |
 | `js/bruitage.js`, `matiere.js`, `niveaux.js` | Bruitages en couches, matière touchée (sol, mur, objet), force de chaque son |
-| `js/son.js`, `musique.js` | Sons fabriqués par le code, et morceaux du baladeur |
+| `js/lointains.js` | Animaux, bruits lointains, usines, radio, cœur, vent, piano |
+| `js/son.js`, `musique.js` | Murmures et voix de cassettes fabriqués par le code, et morceaux du baladeur |
 | `modeles/` | Personnage, zombies, animaux, plantes, matières, voix, bruitages et ambiances, en fichiers compacts |
 
 ## Crédits
@@ -83,4 +84,8 @@ La partie est gardée dans le navigateur (`localStorage`). Elle ne suit pas d'un
 - Voix des zombies : « Zombies Sound Pack » d'artisticdude et bruits d'impact, CC0, via C-Dogs SDL.
 - Bruitages, CC0 : « Impact Sounds » et « RPG Audio » de [Kenney](https://kenney.nl) ; pas dans le gravier d'Ali_6868 ; worthahep88, lolamadeus, Sheyvan, mypantsfelldown et Yuval, via [Minetest Game](https://github.com/luanti-org/minetest_game) ; j1987, MentalSanityOff, daboy291 et borq1, via [C-Dogs SDL](https://github.com/cxong/cdogs-sdl).
 - Ambiances, CC0, sur [Freesound](https://freesound.org) : vent, oiseaux et grillons de felix.blume, vent dans les arbres de dbspin, pluie de Simon Spiers et RutgerMuller, feu de forfie, tonnerre de Sheyvan, clapotis de Yuval.
-- Le reste (ville, objets, autres sons) est fabriqué par le code.
+- Animaux, tous en CC0 ou domaine public : chiens d'ipears1, esperri, felix.blume, Jace, davidmenke, UnderlinedDesigns, rickyjezz et Heigh-hoo ; chats de tuberatanka, philsapphire, temawas et Zabuhailo ; rats d'egomassive et Alexepoch_YT ; chouette de Breviceps ; corbeaux et battements d'ailes de Joseph Sardin ([BigSoundBank](https://bigsoundbank.com)) ; renards et cerfs d'observations [iNaturalist](https://www.inaturalist.org) (406389768, 189459584, 331198435, 330551719) ; pigeons de Jens Kraglund et mary905.
+- Radio, CC0 : statique de LukaCafuka et SEF7, réglage sur ondes courtes de craigsmith, voix captées par klankbeeld et Bryce835, silencieux de JovianSounds, bouton de greatsoundstube.
+- Lointain, usines et feu, CC0 ou domaine public : cloches de JarredGibb et Ohrwurm ; métal de Nox_Sound, Julien Matthey, UncleSigmund et BMacZero ; sirène et klaxon de guitarguy1985 ; train de stephan ; gouttes de hybu, Elfman-Rox et Adam_N ; respiration de nickrave ; vapeur de bart ; sifflet d'usine d'azzfam ; salle des machines, mélange du projet [LeTrain](https://github.com/antoniovazquezaraujo/LeTrain) ; avions d'UncleSigmund et conleec ; feu de laribum, Adam_N, SoundCollectah, sagetyrtle et gregoryweir ; vent de klangfabrik ; cœur de 8bitmyketison ; magnétophones de kyles et bruno.auzet.
+- Piano droit et violoncelle : [VCSL](https://github.com/sgossner/VCSL) et [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) de Versilian Studios, CC0.
+- Le reste (ville, objets, murmures, voix des cassettes) est fabriqué par le code.

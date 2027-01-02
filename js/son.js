@@ -1,4 +1,4 @@
-// Les sons fabriqués en direct : le vent, la Voix, les sirènes, et de quoi jouer tant que les enregistrements de bruitage.js ne sont pas là
+// Les sons fabriqués en direct : la Voix, les cassettes, le grondement de la poursuite. Le reste ne sert que si un fichier d'enregistrements n'arrive pas
 export class Son {
   constructor() { this.vol = .7; this.vz = .6; this.x = null; }
   demarrer() {
@@ -38,7 +38,7 @@ export class Son {
   musique() { setTimeout(() => { if (this.x?.state === 'running' && this.joue) { const g = [[110, 130.8, 164.8, 196, 220, 261.6], [98, 116.5, 146.8, 174.6, 196, 233.1], [87.3, 110, 130.8, 164.8, 174.6, 220]][Math.floor(Math.random() * 3)], n = 4 + Math.floor(Math.random() * 5); let t = 0; for (let i = 0; i < n; i++) { const f = g[Math.floor(Math.random() * 6)] * (Math.random() < .25 ? 2 : 1), v = .028 + Math.random() * .02; this.note(f, 5.5, v, 'sine', t, f, this.cv, .02); this.note(f * 2.002, 3.2, v * .35, 'triangle', t, f * 2, this.cv, .015); t += 1.1 + Math.random() * 2.1; } } this.musique(); }, 26000 + Math.random() * 45000); }
   // un son placé quelque part dans la ville
   lieu(n, p, a = 1) {
-    if (!this.x || this.x.state !== 'running') return; const x = this.x, q = x.createPanner(); q.panningModel = 'HRTF'; q.distanceModel = 'inverse'; q.refDistance = 14; q.rolloffFactor = .8; if (q.positionX) { q.positionX.value = p.x; q.positionY.value = p.y; q.positionZ.value = p.z; } else q.setPosition(p.x, p.y, p.z); q.connect(this.m); const w = x.createGain(); { const c = this.ou, d = c ? Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) : 0, D = this.dd || 0, loin = Math.min(1, Math.max(0, (d - 35) / 130)), etr = ['cloche', 'appel', 'sirene', 'metro', 'souffle', 'metal'].includes(n); w.gain.value = D * .34 + (1 - D) * (etr ? .06 + .30 * loin : .012 + .10 * loin); } q.connect(w); w.connect(this.cv); const A = Math.random;
+    if (!this.x || this.x.state !== 'running') return; const x = this.x, q = x.createPanner(); q.panningModel = 'HRTF'; q.distanceModel = 'inverse'; q.refDistance = 14; q.rolloffFactor = .8; if (q.positionX) { q.positionX.value = p.x; q.positionY.value = p.y; q.positionZ.value = p.z; } else q.setPosition(p.x, p.y, p.z); q.connect(this.m); const w = x.createGain(); { const c = this.ou, d = c ? Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) : 0, D = this.dd || 0, loin = Math.min(1, Math.max(0, (d - 35) / 130)), etr = this.etr || ['cloche', 'appel', 'sirene', 'metro', 'souffle', 'metal'].includes(n); w.gain.value = D * .34 + (1 - D) * (etr ? .06 + .30 * loin : .012 + .10 * loin); } q.connect(w); w.connect(this.cv); const A = Math.random;
     switch (n) {
       case 'voix': a(q); break;
       case 'klaxon': for (const [t, d] of [[0, .42]]) for (const [f, g] of [[311, .62], [392, .55], [622, .16], [784, .13]]) { this.note(f, d + .10, g * a * 1.7, 'sawtooth', t, f * .995, q, .015); this.note(f * 1.004, d + .10, g * a * .9, 'square', t, f, q, .02); } break;

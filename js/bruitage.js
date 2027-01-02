@@ -1,5 +1,5 @@
 // Le bruitage : de vrais enregistrements (domaine public), choisis selon la matière, empilés en couches et calés sur le geste.
-// Tant que les fichiers ne sont pas arrivés, les sons fabriqués de son.js prennent le relais.
+// Les bêtes, le lointain, la radio sont dans lointains.js.
 import { Son as Synthe } from './son.js';
 import { NIVEAUX } from './niveaux.js';
 
@@ -36,7 +36,7 @@ const OBJETS = {
 const DE = { bois: 'bois', ferraille: 'ferraille', tissu: 'tissu', bache: 'bache', parachute: 'bache', corde: 'corde', sangle: 'sangle', crochet: 'metal', fil: 'plastique', cable: 'pile', pile: 'pile', ruban: 'plastique', alcool: 'verre', bouteille: 'verre', cocktail: 'verre', torche: 'bois', marteau: 'metal', piedbiche: 'metal', tuyau: 'metal', hache: 'metal', katana: 'metal', batte: 'bois', arc: 'bois', fleche: 'bois', pain: 'mou', conserve: 'boite', barre: 'papier', pansement: 'papier', viande: 'mou', grillade: 'mou', poisson: 'mou', poissonc: 'mou', graines: 'papier', legume: 'mou' };
 
 // Chaque geste : ses couches. t : le son synthétique d'origine, gardé dessous quand il apporte quelque chose
-const GESTES = {
+export const GESTES = {
   pas(f) { this.pas(f); },
   plouf() { this.pas(.7, 'eau'); },
   saut() { this.pas(.55, null, 1.08); this.c('tissu', .30, 1.2, .01); },
@@ -90,7 +90,7 @@ const GESTES = {
   rate() { this.c('mou', .30, 1.2); this.c('boisL', .10, .7); },
 };
 // les mêmes, mais posés quelque part dans la ville
-const LIEUX = {
+export const LIEUX = {
   clic() { this.c('loquet', .8, 1.2); },
   verre() { this.c('bouteille', .5, .8); this.c('verreF', .8, 1); this.c('verreM', .7, 1.1, .01); for (let k = 0; k < 6; k++) this.c('verreL', .22 * (1 - k * .11), .9 + A() * .6, .04 + k * .045 + A() * .03); this.c('debris', .5, 1.2, .05); },
   plante() { const m = this.matA?.(this.pL) || 'bois'; if (m === 'bois' || m === 'tissu') { this.c('hache', .5, 1.3); this.c('boisM', .5, 1.2); this.c('grince', .06, 1.3, .02); } else { this.choc(m, .45); this.c('metalL', .14, 1.3, .004); } },
@@ -113,13 +113,13 @@ const LIEUX = {
 export class Son extends Synthe {
   constructor() { super(); this.sac = {}; this.der = {}; this.k = 1; this.ou2 = null; this.peur = 0; this.F = {}; this.cadre = { h: 0, vert: 0, eau: 0 }; this.solF = null; this.cote = 1; this.tr = []; }
   // les fichiers : les gestes dès que la page est prête, les fonds une fois la partie lancée
-  async banque(url) { try { this.brutB = await (await fetch(url)).json(); this.ouvrirB(); } catch { } }
-  async fonds(url) { if (this.brutF || this.demF) return; this.demF = 1; try { this.brutF = await (await fetch(url)).json(); this.ouvrirF(); } catch { this.demF = 0; } }
+  async banque(url) { try { this.brutB = await (await fetch(url)).json(); this.ouvrirB(); } catch { this.panne = 1; } }
+  async fonds(url) { if (this.brutF || this.demF) return; this.demF = 1; try { this.brutF = await (await fetch(url)).json(); this.ouvrirF(); } catch { this.demF = 0; this.panneF = 1; } }
   lit(s) { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return this.x.decodeAudioData(u.buffer); }
   // un fichier compressé commence par un blanc : on note où le son démarre vraiment, sinon le coup arrive après l'image
   pic(b, deb) { const d = b.getChannelData(0), n = Math.round(b.sampleRate * .01), a = Math.floor(deb * b.sampleRate); let M = 0, j = 0; for (let i = a; i + n < d.length; i += n) { let e = 0; for (let k = 0; k < n; k++) e += d[i + k] * d[i + k]; if (e > M) { M = e; j = i; } } return Math.max(0, (j + n / 2) / b.sampleRate - deb); }
   debut(b) { const d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > p) p = v; } for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > p * .05) return Math.max(0, i / b.sampleRate - .0015); return 0; }
-  async ouvrirB() { if (!this.brutB || !this.x || this.B) return; const b = this.brutB; this.brutB = null; const B = this.B = {}; let n = 0; await Promise.all(Object.keys(b).flatMap(k => { B[k] = []; return b[k].map(([s, g], i) => this.lit(s).then(t => { const d = this.debut(t); B[k][i] = { b: t, d, p: this.pic(t, d), g }; n++; }).catch(() => { })); })); for (const k in B) B[k] = B[k].filter(Boolean); this.pret = n > 100; }
+  async ouvrirB() { if (!this.brutB || !this.x || this.B) return; const b = this.brutB; this.brutB = null; const B = this.B = {}; let n = 0; await Promise.all(Object.keys(b).flatMap(k => { B[k] = []; return b[k].map(([s, g], i) => this.lit(s).then(t => { const d = this.debut(t); B[k][i] = { b: t, d, p: this.pic(t, d), g }; n++; }).catch(() => { })); })); for (const k in B) B[k] = B[k].filter(Boolean); this.pret = n > 100; if (!this.pret) this.panne = 1; }
   async ouvrirF() { if (!this.brutF || !this.x || this.FB) return; const b = this.brutF; this.brutF = null; const o = {}; for (const k in b) { o[k] = []; for (const s of b[k]) { try { const t = await this.lit(s); o[k].push({ b: t, d: this.debut(t) }); } catch { } } } this.FB = o; }
   // le premier clic ouvre le son ; les clics suivants le réveillent si le navigateur l'a rendormi
   demarrer() {
@@ -133,7 +133,7 @@ export class Son extends Synthe {
   // jamais deux fois de suite le même enregistrement
   tire(n) { const l = this.B[n]; if (!l?.length) return null; if (l.length === 1) return l[0]; let s = this.sac[n]; if (!s?.length) { s = this.sac[n] = l.map((_, i) => i).sort(() => A() - .5); if (s[s.length - 1] === this.der[n]) s.unshift(s.pop()); } return l[this.der[n] = s.pop()]; }
   c(n, g = 1, r = 1, dt = 0, ch = 1, o = null) {
-    if (ch < 1 && A() > ch) return; const q = this.tire(n); if (!q) return; const x = this.x, s = x.createBufferSource(), a = x.createGain(), v = r * (.95 + A() * .10); let T = x.currentTime + dt, d = q.d; if (o?.pic !== undefined) { const u = o.pic - q.p / v; T = x.currentTime + Math.max(0, u); d += Math.max(0, -u) * v; } s.buffer = q.b; s.playbackRate.value = v; a.gain.value = g * q.g * this.k * (.88 + A() * .24); let f = s;
+    if (ch < 1 && A() > ch) return; const q = this.tire(n); if (!q) return; const x = this.x, s = x.createBufferSource(), a = x.createGain(), v = r * (o?.fixe ? 1 : .95 + A() * .10); let T = x.currentTime + dt, d = q.d; if (o?.pic !== undefined) { const u = o.pic - q.p / v; T = x.currentTime + Math.max(0, u); d += Math.max(0, -u) * v; } s.buffer = q.b; s.playbackRate.value = v; a.gain.value = g * q.g * this.k * (.88 + A() * .24); let f = s;
     if (o?.bas) { const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = o.bas; l.Q.value = .5; f.connect(l); f = l; } f.connect(a); a.connect(this.ou2 || this.e); s.start(T, d);
   }
   // un souffle : sa partie la plus forte tombe sur l'impact, pas sur le clic
@@ -157,24 +157,24 @@ export class Son extends Synthe {
   objet(id) { if (!this.pret || this.x?.state !== 'running') return; const l = OBJETS[DE[id] || 'tissu']; if (!l) return; const k = this.k; this.k = NIVEAUX.objet ?? 1; this.couches(l, 1, 1, .15); this.k = k; }
 
   /* ---------- les mêmes portes d'entrée qu'avant */
-  evt(n, a = 0) { if (!this.x || this.x.state !== 'running') return; const f = GESTES[n]; if (!this.pret || !f && !NIVEAUX[n]) return super.evt(n, a); const k = this.k; this.k = NIVEAUX[n] ?? 1; try { f ? f.call(this, a) : this.t(n, a, 1); } finally { this.k = k; } }
-  lieu(n, p, a = 1) { const f = LIEUX[n]; if (!this.pret || !f) return super.lieu(n, p, a); this.pL = p; super.lieu('voix', p, q => { const d = this.ou2, k = this.k; this.ou2 = q; this.k = NIVEAUX['l_' + n] ?? 1; try { f.call(this, a); } finally { this.ou2 = d; this.k = k; } }); }
-  impact(mort) { if (!this.pret || this.x?.state !== 'running') return super.impact(mort); const k = this.k; this.k = NIVEAUX[mort ? 'impactM' : 'impact'] ?? 1; this.c(mort ? 'poingF' : 'poing', 1, .92); this.c('mouF', mort ? .8 : .5, 1); this.c('tissu', .35, .9, .01); this.c('craque', mort ? .55 : .22, .62, .015, mort ? 1 : .6); if (mort) { this.c('mouF', .5, .7, .05); this.c('boisL', .22, .7, .03); } const c = (this.decoder(), this.vx?.chair); if (c?.length) this.clip(c[Math.floor(A() * c.length)], .62 + A() * .2, (mort ? .55 : .4) * this.k, this.m, 0, { bas: 3800 }); this.k = k; }
+  evt(n, a = 0) { if (!this.x || this.x.state !== 'running') return; const f = GESTES[n]; if (!this.pret) { if (this.panne) super.evt(n, a); return; } if (!f && !NIVEAUX[n]) return super.evt(n, a); const k = this.k; this.k = NIVEAUX[n] ?? 1; try { f ? f.call(this, a) : this.t(n, a, 1); } finally { this.k = k; } }
+  lieu(n, p, a = 1) { const f = LIEUX[n]; if (!f) return super.lieu(n, p, a); if (!this.pret) { if (this.panne) super.lieu(n, p, a); return; } this.pL = p; super.lieu('voix', p, q => { const d = this.ou2, k = this.k; this.ou2 = q; this.k = NIVEAUX['l_' + n] ?? 1; try { f.call(this, a); } finally { this.ou2 = d; this.k = k; } }); }
+  impact(mort) { if (!this.pret || this.x?.state !== 'running') { if (this.panne) super.impact(mort); return; } const k = this.k; this.k = NIVEAUX[mort ? 'impactM' : 'impact'] ?? 1; this.c(mort ? 'poingF' : 'poing', 1, .92); this.c('mouF', mort ? .8 : .5, 1); this.c('tissu', .35, .9, .01); this.c('craque', mort ? .55 : .22, .62, .015, mort ? 1 : .6); if (mort) { this.c('mouF', .5, .7, .05); this.c('boisL', .22, .7, .03); } const c = (this.decoder(), this.vx?.chair); if (c?.length) this.clip(c[Math.floor(A() * c.length)], .62 + A() * .2, (mort ? .55 : .4) * this.k, this.m, 0, { bas: 3800 }); this.k = k; }
   // leurs voix passent loin au-dessus du reste : on les baisse un peu, pour garder de la place aux coups
-  voix(n, p, ton = 1, vol = 1) { super.voix(n, p, ton, vol * (NIVEAUX.voix ?? .75)); }
+  voix(n, p, ton = 1, vol = 1) { if (this.brut || this.vx) { this.decoder(); if (!this.vx?.voix?.length || !this.vx.mal?.length) return; } super.voix(n, p, ton, vol * (NIVEAUX.voix ?? .75)); }
   // les pas de ceux qui te cherchent : on sait d'où ils viennent, et à quelle allure. traine : le pied qu'ils tirent derrière eux
   pasInf(p, f, traine, gros) { if (!this.pret || this.x?.state !== 'running') return; const o = this.ou, d = o ? Math.hypot(p.x - o.x, (p.y - o.y) * 1.6, p.z - o.z) : 9; if (d > 26) return; const g = (NIVEAUX.inf ?? 1) * Math.min(1, (26 - d) / 12) * (gros ? 1.35 : 1), S = this.solA?.(p) || { m: 'beton' }; super.lieu('voix', p, q => { const d0 = this.ou2, k = this.k; this.ou2 = q; this.k = g; if (traine) { this.c('gravier', .34, .62); this.c('terre', .30, .7, .05); this.c('tissu', .10, .9, .02, .5); } else { const c = this.cote; this.pas(f, S.m, gros ? .74 : .90); this.cote = c; } if (gros) this.c('mouF', .5, .7); this.ou2 = d0; this.k = k; }); }
-  tonnerre(d = 0) { const l = this.FB?.tonnerre; if (!l?.length) return super.tonnerre(d); const x = this.x, T = x.currentTime + .4 + A() * 2.2, q = l[this.nT = ((this.nT ?? Math.floor(A() * 3)) + 1) % l.length], s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = q.b; s.playbackRate.value = .86 + A() * .26; f.type = 'lowpass'; f.frequency.value = 2600 - 2200 * d; g.gain.value = (NIVEAUX.tonnerre ?? 1) * (1 - d * .45); s.connect(f); f.connect(g); g.connect(this.m); s.start(T, q.d); if (A() < .45) this.bruit(.9, 3200, .20 * (1 - d * .8), 'lowpass', 300, .6, this.m, T - x.currentTime); }
+  tonnerre(d = 0) { const l = this.FB?.tonnerre; if (!l?.length) { if (this.panneF) super.tonnerre(d); return; } const x = this.x, T = x.currentTime + .4 + A() * 2.2, q = l[this.nT = ((this.nT ?? Math.floor(A() * 3)) + 1) % l.length], s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = q.b; s.playbackRate.value = .86 + A() * .26; f.type = 'lowpass'; f.frequency.value = 2600 - 2200 * d; g.gain.value = (NIVEAUX.tonnerre ?? 1) * (1 - d * .45); s.connect(f); f.connect(g); g.connect(this.m); s.start(T, q.d); if (A() < .45) this.bruit(.9, 3200, .20 * (1 - d * .8), 'lowpass', 300, .6, this.m, T - x.currentTime); }
 
   /* ---------- le fond : des boucles qui se recouvrent, jamais coupées au même endroit */
   // deux lectures décalées, une à gauche, une à droite : un seul fichier donne de la largeur
-  voie(f, q, cote, T) { const x = this.x, D = q.b.duration - q.d, L = D * (.62 + A() * .34), o = q.d + A() * (D - L), F = Math.min(3, L * .22), s = x.createBufferSource(), g = x.createGain(), N = 24, mo = new Float32Array(N), de = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / (N - 1) * Math.PI / 2; mo[i] = Math.sin(t); de[i] = Math.cos(t); } s.buffer = q.b; g.gain.value = 0; g.gain.setValueCurveAtTime(mo, T, F); g.gain.setValueCurveAtTime(de, T + L - F, F); s.connect(g); if (cote && x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = cote * .75; g.connect(p); p.connect(f.g); } else g.connect(f.g); s.start(T, o, L + .05); return T + L - F; }
+  voie(f, q, cote, T, fm = 3) { const x = this.x, D = q.b.duration - q.d, L = D * (.62 + A() * .34), o = q.d + A() * (D - L), F = Math.min(fm, L * .22), s = x.createBufferSource(), g = x.createGain(), N = 24, mo = new Float32Array(N), de = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / (N - 1) * Math.PI / 2; mo[i] = Math.sin(t); de[i] = Math.cos(t); } s.buffer = q.b; g.gain.value = 0; g.gain.setValueCurveAtTime(mo, T, F); g.gain.setValueCurveAtTime(de, T + L - F, F); s.connect(g); if (cote && x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = cote * .75; g.connect(p); p.connect(f.g); } else g.connect(f.g); s.start(T, o, L + .05); return T + L - F; }
   fond(n, v, dest = this.fF, large = true) {
     const q = this.FB?.[n]?.[0]; if (!q) return; const x = this.x, T = x.currentTime; let f = this.F[n]; if (!f) { if (v < .002) return; const g = x.createGain(); g.gain.value = 0; g.connect(dest); f = this.F[n] = { g, t: large ? [T, T + .7] : [T] }; }
     f.g.gain.setTargetAtTime(v, T, 1.1); if (v < .002) { if (f.t[0] < T) f.t = f.t.map((_, i) => T - .01); return; } for (let i = 0; i < f.t.length; i++) if (f.t[i] < T + .6) f.t[i] = this.voie(f, q, large ? i * 2 - 1 : 0, Math.max(T + .02, f.t[i]));
   }
   temps(pluie, nuit, dedans, noir) {
-    if (!this.x || !this.FB) return super.temps(pluie, nuit, dedans, noir); this.nuit = nuit; this.pl = pluie; const T = this.x.currentTime, d = Math.max(dedans, noir), j = this.joue ? 1 : 0, C = this.cadre, haut = lisse(2, 46, C.h), P = this.peur, N = NIVEAUX; if ((this.tFo = (this.tFo || 0) - 1) > 0) return; this.tFo = 6;
+    if (!this.x || !this.FB) { this.nuit = nuit; this.pl = pluie; if (this.panneF) super.temps(pluie, nuit, dedans, noir); return; } this.nuit = nuit; this.pl = pluie; const T = this.x.currentTime, d = Math.max(dedans, noir), j = this.joue ? 1 : 0, C = this.cadre, haut = lisse(2, 46, C.h), P = this.peur, N = NIVEAUX; if ((this.tFo = (this.tFo || 0) - 1) > 0) return; this.tFo = 6;
     // dehors s'entend encore dedans, mais à travers le mur
     this.fF.frequency.setTargetAtTime(18000 * Math.pow(.026, Math.min(1, dedans)) * (noir > .5 ? .4 : 1), T, .35); this.gF.gain.setTargetAtTime((1 - .45 * dedans) * (1 - noir * .96) * (1 - .45 * P), T, .5); this.gD.gain.setTargetAtTime(1 - .4 * P, T, .5);
     const raf = .72 + .28 * Math.sin(T * .11) * Math.sin(T * .037 + 2); this.fond('vent', j * (N.vent ?? 1) * (.16 + .84 * haut + .2 * pluie) * raf); this.fond('feuilles', j * (N.feuilles ?? 1) * (.22 + .78 * C.vert) * (1 - .5 * haut) * (.6 + .4 * raf));

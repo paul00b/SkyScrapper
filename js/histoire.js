@@ -37,7 +37,7 @@ export class Histoire {
   dire(l, fini, f = 150) { this.file = l.map(q => [...q]); this.id = null; this.f = f; this.fini = fini; this.t = 0; }
   maj(dt, J, actif) {
     const p = this.p, A = this.A; if (!p) return;
-    if (this.file.length && actif) { const q = this.file[0]; if ((q[0] -= dt) <= 0) { this.file.shift(); if (q[1]) { A.annonce(q[1], q[2]); if (q[1][0] === '«' && q[3] !== 0) A.son.babil(this.id ? PAROLES[this.id].f : this.f, q[2] - .5); } if (this.file.length) this.file[0][0] += q[2] + .25; else if (this.id) { const n = !p.ecoutees.includes(this.id); if (n) p.ecoutees.push(this.id); A.apres?.(this.id, n); } else { const f = this.fini; this.fini = null; f?.(); } } }
+    if (this.file.length && actif) { const q = this.file[0]; if ((q[0] -= dt) <= 0) { this.file.shift(); if (q[1]) { A.annonce(q[1], q[2]); if (q[1][0] === '«' && q[3] !== 0) A.son.babil(this.id ? PAROLES[this.id].f : this.f, q[2] - .5, !this.id); } if (this.file.length) this.file[0][0] += q[2] + .25; else if (this.id) { const n = !p.ecoutees.includes(this.id); if (n) p.ecoutees.push(this.id); A.apres?.(this.id, n); } else { const f = this.fini; this.fini = null; f?.(); } } }
     if (!actif || (this.t -= dt) > 0) return; this.t = .5;
     // la première bougie, celle du réveil : soufflée, puis rallumée pendant la nuit. Jamais avant la première remontée : on cherche encore le sac de corde
     if (p.nuit1 && p.remonte && !p.ral && p.mots.includes(10)) { p.jr ??= p.jour || 0; if ((p.jour || 0) > p.jr) { p.ral = [10]; A.notes[10].texte = REPONSE; A.bougies(); } } if (p.ral?.length && !p.ind1) { const n = A.notes[10]; if (Math.hypot(n.x - J.p.x, n.z - J.p.z) < 9 && Math.abs(n.y - J.p.y) < 2) { p.ind1 = 1; A.annonce("Cette bougie, je l'avais soufflée.", 4); } }

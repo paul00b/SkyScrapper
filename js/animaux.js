@@ -209,7 +209,7 @@ mat3x4 im(float f){ return os(f,aSi.x)*aSw.x+os(f,aSi.y)*aSw.y+os(f,aSi.z)*aSw.z
   const visible = (x, y, z, r) => { sph.center.set(x, y, z); sph.radius = r; return fr.intersectsSphere(sph); };
   function maj(dt, cam, joueur, vitesse, actif = true) {
     T += dt; cam0 = cam; J.x = joueur.x; J.y = joueur.y; J.z = joueur.z; J.v = vitesse; J.bruit = actif ? (vitesse < .4 ? .72 : vitesse < 3.2 ? 1 : 1.35) : .01; cam.updateMatrixWorld(); fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const cx = cam.position.x, cz = cam.position.z;
-    if ((tPeuple -= dt) < 0) { tPeuple = 9; revenir(); peupler(); } if ((tCri -= dt) < 0) { tCri = 45 + R() * 90; const l = groupes.filter(g => (g.t === 'renard' || g.t === 'chiens' || g.t === 'chat') && dist(g.m[0]) > 25 && dist(g.m[0]) < 190); if (l.length) { const g = l[Math.floor(R() * l.length)]; son?.lieu({ renard: 'renard', chiens: 'aboieLoin', chat: 'miaule' }[g.t], g.m[0]); } }
+    if ((tPeuple -= dt) < 0) { tPeuple = 9; revenir(); peupler(); } if ((tCri -= dt) < 0) { tCri = 45 + R() * 90; const l = groupes.filter(g => (g.t === 'renard' || g.t === 'chiens' || g.t === 'chat' || g.t === 'cerfs') && dist(g.m[0]) > 25 && dist(g.m[0]) < 190); if (l.length) { const g = l[Math.floor(R() * l.length)]; son?.lieu({ renard: 'renard', chiens: 'aboieLoin', chat: 'miaule', cerfs: 'brameLoin' }[g.t], g.m[0]); } }
     regard.n = 0; dirC.set(0, 0, -1).applyQuaternion(cam.quaternion); for (const k in lots) lots[k].n = 0; pigeons.n = rats.n = nO = 0; nVis = 0;
     for (const g of groupes) {
       const c = g.t === 'pigeons' ? g : g.m[0], dg = Math.hypot(c.x - cx, c.z - cz);
