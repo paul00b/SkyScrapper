@@ -42,7 +42,7 @@ export class Panneaux {
     p.addEventListener('click', e => { if (this.sansClic) return; const t = e.target.closest('[data-a]'); if (e.target === p) return this.fermer(); if (t && !t.disabled) this.agir(t.dataset.a, t.dataset.v, t); });
     p.addEventListener('dblclick', e => { const t = e.target.closest('.it[data-a=choisir]'); if (t && this.mode === 'menu') this.principale(t.dataset.v); });
     // glisser un objet : on le tient dès que la souris a bougé un peu, et on voit où il va tomber
-    p.addEventListener('pointerdown', e => { const t = !e.button && e.target.closest?.('[data-g]'); if (t && !t.disabled) this.tire = { t, g: t.dataset.g, v: t.dataset.v, x: e.clientX, y: e.clientY }; });
+    p.addEventListener('pointerdown', e => { const t = !e.button && e.target.closest?.('[data-g]'); if (t && !t.disabled) this.tire = { t, g: t.dataset.g, v: t.dataset.g === 'inv' ? [...t.parentNode.children].indexOf(t) : t.dataset.v, x: e.clientX, y: e.clientY }; });
     addEventListener('pointermove', e => this.glisser(e)); addEventListener('pointerup', e => this.lacher(e)); addEventListener('pointercancel', () => this.lacher());
     const lit = e => { const t = e.target.closest?.('.it[data-id]'), q = p.querySelector('.pmot'); if (!t || !q || this.mode === 'menu' || this.tire?.f || this.mot && performance.now() - this.motT < 1600) return; const id = t.dataset.id; q.className = 'pmot'; q.replaceChildren(el('strong', '', this.nomme([id, 1])), this.usage.pour(id).t); }; p.addEventListener('pointerover', lit); p.addEventListener('focusin', lit);
   }
@@ -51,6 +51,9 @@ export class Panneaux {
   dire(m, ok) { this.motT = performance.now(); this.mot = m; this.bon = ok; }
   tuile(id, n, o = {}) { const v = id.startsWith('livre:'), q = v ? { n: LIVRES[id.slice(6)].n, i: ICONE.livre } : OBJ[id], t = el('button', 'it f-' + famille(id) + (o.vif ? ' vif' : '') + (this.choix === id && o.choix ? ' pris' : '') + (v ? ' livre' : '')); t.innerHTML = ico(q.i); t.append(el('span', '', q.n)); if (n > 1) t.append(el('b', '', '×' + n)); t.dataset.a = o.a || 'choisir'; t.dataset.v = o.v ?? id; if (o.drag) t.dataset.g = o.drag; t.dataset.id = id; if (this.b.p.arme === id) t.classList.add('main'); return t; }
   dessiner() {
+    try { this.tracer(); } catch (e) { console.error('menu', this.mode, this.vue, e); const c = el('div', 'pan'), h = el('header'), x = btn('fermer', null, '×', 'ferme'); x.setAttribute('aria-label', 'Fermer'); if (this.mode === 'menu') h.append(onglets('vue', VUES, this.vue)); h.append(x); c.append(h, el('p', 'doux', "Cette page ne s'affiche pas. Le reste marche.")); this.p.replaceChildren(c); }
+  }
+  tracer() {
     const p = this.p, c = el('div', 'pan'), h = el('header'), foc = document.activeElement?.dataset?.v, foa = document.activeElement?.dataset?.a, haut = p.querySelector('.defile')?.scrollTop || 0, deux = this.mode === 'fouille' || this.mode === 'coffre', livre = this.mode === 'livre'; p.className = this.mode + (this.mode === 'menu' ? ' v-' + this.vue : ''); c.append(h); const x = btn('fermer', null, livre ? 'Retour' : '×', 'ferme'); x.setAttribute('aria-label', livre ? 'Retour' : 'Fermer');
     if (this.mode === 'menu') { h.append(onglets('vue', VUES, this.vue), x); c.append(this.vue === 'sac' ? this.sac() : this.carnet()); }
     else if (deux) { h.className = 'nu'; h.append(x); c.append(this.faces()); }
@@ -62,7 +65,7 @@ export class Panneaux {
   get l() { return this.mode === 'coffre' ? this.x.c : this.x.l; }
   faces() {
     const f = this.mode === 'fouille', b = this.b, S = b.p.sac, L = this.l, e = this.ech, k = el('div', 'pcorps faces'), cote = (z, n, l, max, places, a, plein) => { const s = el('section', 'zone'), u = el('div', 'grille' + (z === 'sac' && e !== null ? ' laisse' : '')); s.dataset.zone = z; s.append(titre(n, l.length, max)); l.forEach(([id, n], i) => { const t = this.tuile(id, n, { a, v: i, drag: z, vif: this.usage.pour(id, z === 'la' ? n : 0).vif }); if (z === 'la' && e === i) { t.classList.add('pris'); t.setAttribute('aria-pressed', true); } u.append(t); }); for (let i = l.length; i < places; i++) u.append(el('div', 'it vide')); s.append(u); k.append(s); return s; };
-    const g = cote('la', f ? LIEUX[this.x.f.k][0] : 'Coffre', L, f ? 0 : 24, f ? Math.max(6, Math.ceil(L.length / 3) * 3) : 24, 'prendre'); cote('sac', 'Inventaire', S, b.places, b.places, 'laisser'); if (f) { const t = btn('tout', null, 'Tout prendre', 'go2'); t.append(el('kbd', '', 'E')); t.setAttribute('autofocus', ''); g.append(t); } return k;
+    const g = cote('la', f ? LIEUX[this.x.f.k][0] : 'Coffre', L, f ? 0 : 24, f ? Math.max(6, Math.ceil(L.length / 3) * 3) : 24, 'prendre'); cote('sac', 'Inventaire', S, b.places, b.places, 'laisser'); if (f) { const t = btn(L.length ? 'tout' : 'fermer', null, L.length ? 'Tout prendre' : 'Fermer', 'go2'); t.append(el('kbd', '', 'E')); t.setAttribute('autofocus', ''); g.append(t); } return k;
   }
   // combien il en rentre encore
   place(id) { const b = this.b, m = OBJ[id]?.seul ? 1 : b.max(id); return id.startsWith('livre:') ? 99 : (OBJ[id].seul ? 0 : b.p.sac.reduce((a, s) => a + (s[0] === id ? Math.max(0, m - s[1]) : 0), 0)) + Math.max(0, b.places - b.p.sac.length) * m; }
@@ -76,13 +79,13 @@ export class Panneaux {
   nomme([id, n]) { return (id.startsWith('livre:') ? LIVRES[id.slice(6)].n : OBJ[id].n) + (n > 1 ? ` ×${n}` : ''); }
   // tenir un objet au bout de la souris
   sous(e) {
-    const T = this.tire, q = document.elementFromPoint(e.clientX, e.clientY); if (!q || !this.p.contains(q)) return null; if (T.g === 'mat') { const t = q.closest('[data-a=piece]'); return t && [t, () => { this.choix = T.v; this.agir('piece', t.dataset.v); }]; }
+    const T = this.tire, q = document.elementFromPoint(e.clientX, e.clientY); if (q === this.p && (T.g === 'sac' || T.g === 'inv')) return [q, () => this.agir('sol', T.v)]; if (T.g === 'inv' || !q || !this.p.contains(q)) return null; if (T.g === 'mat') { const t = q.closest('[data-a=piece]'); return t && [t, () => { this.choix = T.v; this.agir('piece', t.dataset.v); }]; }
     const z = q.closest('.zone'); if (!z || z.dataset.zone === T.g) return null; const t = q.closest(T.g === 'la' ? '[data-a=laisser]' : '[data-a=prendre]'); if (T.g === 'la') { const [id, n] = this.l[+T.v] || []; if (!id) return null; return t && this.place(id) < n ? [t, () => this.agir('echange', T.v + ',' + t.dataset.v)] : [z, () => { this.ech = null; this.agir('prendre', T.v); }]; }
     return t ? [t, () => this.agir('echange', t.dataset.v + ',' + T.v)] : [z, () => { this.ech = null; this.agir('laisser', T.v); }];
   }
   glisser(e) {
     const T = this.tire; if (!T) return; if (!T.f) { if (Math.hypot(e.clientX - T.x, e.clientY - T.y) < 6) return; if (!T.t.isConnected) { this.tire = null; return; } const f = T.f = el('div', 'fantome ' + [...T.t.classList].filter(c => c.startsWith('f-')).join(' ')), s = T.t.querySelector('svg'); if (s) f.append(s.cloneNode(true)); { const [id, n] = T.g === 'mat' ? [T.v, 1] : (T.g === 'la' ? this.l : this.b.p.sac)[+T.v] || ['', 0]; f.append(el('span', '', id ? this.nomme([id, n]) : '')); } document.body.append(f); this.p.classList.add('glisse'); T.t.classList.add('part'); }
-    T.f.style.transform = `translate(${e.clientX + 12}px,${e.clientY + 10}px)`; const c = this.sous(e)?.[0] || null; if (c !== T.c) { T.c?.classList.remove('vise'); c?.classList.add('vise'); T.c = c; }
+    T.f.style.transform = `translate(${e.clientX + 12}px,${e.clientY + 10}px)`; const c = this.sous(e)?.[0] || null; if (c !== T.c) { T.c?.classList.remove('vise'); c?.classList.add('vise'); T.c = c; T.f.classList.toggle('sol', c === this.p); }
   }
   lacher(e) { const T = this.tire; if (!T) return; const c = T.f && e ? this.sous(e) : null; this.tire = null; if (!T.f) return; T.f.remove(); T.c?.classList.remove('vise'); T.t.classList.remove('part'); this.p.classList.remove('glisse'); this.sansClic = true; setTimeout(() => { this.sansClic = false; }, 30); c?.[1](); }
   jauge(v) { const j = el('i', 'jauge' + (v <= .15 ? ' bas' : '')); j.style.setProperty('--v', Math.round(v * 100) + '%'); return j; }
@@ -92,7 +95,7 @@ export class Panneaux {
   sac() {
     const b = this.b, p = b.p, k = el('div', 'pcorps'), g = el('section'), d = el('section', 'fiche'), E = Object.keys(EQUIP).filter(o => b.a(o)).map(o => ['@' + o, b.nom(o), o === 'grappin' && b.niv(o) === 1 ? ICONE.crochet : o === 'vol' && b.niv(o) < 3 ? ICONE.parachute : OUTILS[o][1], p.usure === false ? 1 : b.etat(o)]); if (p.baladeur) E.push(['@k7', 'Baladeur', OUTILS.k7[1], p.baladeur.pile]);
     const bon = id => id && (id[0] === '@' ? E.some(q => q[0] === id) : b.combien(id)); if (!bon(this.choix)) this.choix = p.sac[0]?.[0] || E[0]?.[0] || null; const id = this.choix;
-    { const h = el('h3', '', 'Objets'); h.append(el('small', '', `${p.sac.length}/${b.places}`)); g.append(h, this.grille({ choix: true })); } if (E.length) { g.append(el('h3', '', 'Équipement')); const r = el('div', 'surtoi'); for (const [v, n, i, e] of E) { const t = btn('choisir', v, null, 'it' + (id === v ? ' pris' : '')); t.innerHTML = ico(i); t.append(el('span', '', n), this.jauge(e)); r.append(t); } g.append(r); }
+    { const h = el('h3', '', 'Objets'); h.append(el('small', '', `${p.sac.length}/${b.places}`)); g.append(h, this.grille({ choix: true, drag: 'inv' })); } if (E.length) { g.append(el('h3', '', 'Équipement')); const r = el('div', 'surtoi'); for (const [v, n, i, e] of E) { const t = btn('choisir', v, null, 'it' + (id === v ? ' pris' : '')); t.innerHTML = ico(i); t.append(el('span', '', n), this.jauge(e)); r.append(t); } g.append(r); }
     if (id) this.fiche(d, id); else d.append(el('p', 'doux', 'Vide')); k.append(g, d); return k;
   }
   lig(n, v) { const l = el('div', 'lig'); l.append(el('span', '', n), this.jauge(v)); return l; }
@@ -113,8 +116,8 @@ export class Panneaux {
 
   /* ---------------- le journal : à gauche les missions, à droite les notes */
   eu(id) { if (id === '@baladeur') return !!this.b.p.baladeur; const p = this.b.p, N = NIVEAUX[id.slice(1)]; return id[0] !== '@' ? p.connus.includes(id) : id === '@sac' ? !!p.grand : N ? this.b.niv(N[0]) >= N[1] : id === '@radio' ? !p.manque || !!p.pris?.includes('radio') : id === '@lampe' ? this.b.a('lampe') : !!p.pris?.includes(id.slice(1)); }
-  nomI(id) { return id[0] === '@' ? [SPECIAUX[id][0], ICONE[SPECIAUX[id][1]]] : [OBJ[id].n, OBJ[id].i]; }
-  ou(id) { const p = this.b.p, N = { '@grappin': 23, '@grappin3': 29, '@para1': 30, '@para2': 31, '@vol': 24, '@bobine': 25, '@batterie': 25, '@tube': 25, katana: 27, arc: 28 }[id]; if (N && !p.mots?.includes(N) && !this.eu(id)) return "Quelqu'un en parle dans une note."; if (id[0] === '@') return SPECIAUX[id][2]; const s = SPECIAUX[id], q = ouChercher(id); return [s || (q.l.length ? `Dans ${et(q.l)}.` : ''), q.f ? 'Se fabrique à un établi.' : ''].filter(Boolean).join(' '); }
+  nomI(id) { const s = SPECIAUX[id], o = OBJ[id]; return id[0] === '@' ? [s?.[0] || id.slice(1), ICONE[s?.[1]] || ICONE.sac] : [o?.n || id, o?.i || ICONE.sac]; }
+  ou(id) { const p = this.b.p, N = { '@grappin': 23, '@grappin3': 29, '@para1': 30, '@para2': 31, '@vol': 24, '@bobine': 25, '@batterie': 25, '@tube': 25, katana: 27, arc: 28 }[id]; if (N && !p.mots?.includes(N) && !this.eu(id)) return "Quelqu'un en parle dans une note."; if (id[0] === '@') return SPECIAUX[id]?.[2] || ''; const s = SPECIAUX[id], q = ouChercher(id); return [s || (q.l.length ? `Dans ${et(q.l)}.` : ''), q.f ? 'Se fabrique à un établi.' : ''].filter(Boolean).join(' '); }
   carnet() {
     const p = this.b.p, M = this.api.notes, J = this.api.journal, { i, h } = J.etat(), q = J.suivi(), k = el('div', 'pcorps'), g = el('section'), d = el('section', 'fiche'), plie = (nom, n, cle, c) => { const z = el('details', 'deja'), s = el('summary', '', nom); s.append(el('small', '', n)); z.open = !!this[cle]; z.addEventListener('toggle', () => { this[cle] = z.open; }); z.append(s, c); return z; };
     const etapes = l => { const u = el('div', 'etps'); for (const s of l) { const la = !s.fait && s.id === q?.id, b = s.fait ? el('div', 'etp fait') : btn('suivre', s.id, null, 'etp' + (la ? ' la' : '')); b.append(el('strong', '', s.t)); if (la) { if (s.pq) b.append(el('em', '', s.pq)); if (s.ou) b.append(el('span', '', s.ou)); } u.append(b); } return u; };
@@ -143,7 +146,7 @@ export class Panneaux {
     switch (a) {
       case 'fermer': if (this.mode === 'livre' && this.retour) { [this.mode, this.x] = this.retour; this.retour = null; S('papier'); break; } return this.fermer();
       case 'vue': this.vue = v; this.choix = null; this.quoi = null; this.note = null; S('papier'); break;
-      case 'prendre': { const L = this.l, i = +v, a = L[i]; if (!a) break; if (this.ech === i) { this.ech = null; S('clic'); break; } this.ech = null; if (!this.place(a[0])) { this.demande(i); S('clic'); this.vaSac = true; break; } S('prend'); if (!b.prendre(L, i)) { this.demande(i); this.vaSac = true; } if (!L.length && this.mode === 'fouille') { this.api.garde(); return this.fermer(); } break; }
+      case 'prendre': { const L = this.l, i = +v, a = L[i]; if (!a) break; if (this.ech === i) { this.ech = null; S('clic'); break; } this.ech = null; if (!this.place(a[0])) { this.demande(i); S('clic'); this.vaSac = true; break; } S('prend'); if (!b.prendre(L, i)) { this.demande(i); this.vaSac = true; } break; }
       case 'laisser': { const j = +v; if (this.ech !== null) { this.echange(this.ech, j); break; } if (!b.p.sac[j]) break; if (this.mode === 'coffre' && this.l.length >= 24) { this.dire('Coffre plein', 0); break; } this.poser(b.p.sac.splice(j, 1)[0]); S('prend'); break; }
       case 'echange': this.echange(...v.split(',').map(Number)); break;
       case 'tout': return this.toutPrendre();
@@ -151,13 +154,14 @@ export class Panneaux {
       case 'quoi': this.quoi = this.quoi === v ? null : v; S('clic'); break;
       case 'barre': this.api.barre.mettre(this.choix, +v); S('clic'); break;
       case 'choisir': this.choix = this.choix === v && this.mode !== 'menu' ? null : v; S('clic'); break;
-      case 'suivre': b.p.suivi = v; this.api.journal.t = 0; S('clic'); break;
+      case 'suivre': b.p.suivi = b.p.suivi === v ? null : v; this.api.journal.t = 0; S('clic'); break;
       case 'note': this.note = +v; this.vue = 'carnet'; S('papier'); break;
       case 'batir': this.fermer(); this.api.construire(v); return;
       case 'morceau': this.api.musique(v); break; case 'parole': this.api.parole(v); this.agir('fermer'); return; case 'pilek7': b.enlever('pile'); b.p.baladeur.pile = 1; S('repare'); break;
       case 'lire': this.retour = [this.mode, this.x]; this.mode = 'livre'; this.x = v; S('papier'); break;
       case 'arme': b.p.arme = b.p.arme === this.choix ? null : this.choix; this.api.arme(); S('prend'); break;
       case 'user': { const r = this.api.consommer(this.choix); this.dire(r.m, r.ok); if (!r.ok) S('rate'); if (!b.combien(this.choix)) this.choix = null; break; }
+      case 'sol': { const s = b.p.sac[+v]; if (!s) break; const [id, n] = s; b.p.sac.splice(+v, 1); if (b.p.arme === id && !b.combien(id)) { b.p.arme = null; this.api.arme(); } this.api.poser?.(id, n); S('jette'); if (!b.combien(this.choix)) this.choix = null; if (this.ech !== null) this.ech = null; break; }
       case 'jeter': { const n = Math.min(+v || 1, b.combien(this.choix)); if (b.p.arme === this.choix && b.combien(this.choix) <= n) { b.p.arme = null; this.api.arme(); } b.enlever(this.choix, n); this.api.poser?.(this.choix, n); S('jette'); } if (!b.combien(this.choix)) this.choix = null; break;
       case 'torche': b.enlever('torche'); this.api.torche(); return this.fermer();
       case 'pile': b.enlever('pile'); b.p.equip.lampe.pile = 1; S('repare'); if (this.choix !== '@lampe' && !b.combien('pile')) this.choix = null; break;
